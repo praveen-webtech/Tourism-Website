@@ -198,6 +198,7 @@ Multimedia & Web Technology Student
 
 - GitHub: [@praveen-webtech](https://github.com/praveen-webtech)
 - Project Repository: [Tourism-Website](https://github.com/praveen-webtech/Tourism-Website)
+- Live Demo: [Demo](https://praveen-webtech.github.io/Tourism-Website/)
 
 ---
 
