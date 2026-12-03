@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lanka Wander – Sri Lanka Travel Planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@500;600;700&family=Mulish:wght@300;400;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Serif+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<style>
+:root{--bg:#0F191D;--card:#15232A;--ink:#EAF0F1;--mute:#93A5AB;--leaf:#B5B92F;--sea:#7C9A4E;--gem:#E9E27A;--line:rgba(255,255,255,.09);--land:#1C2F35;--on:#11190A;
+--sh:0 1px 2px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.35);--sh2:0 22px 50px rgba(0,0,0,.55);--ease:cubic-bezier(.2,.7,.2,1);--px:max(20px,calc(50vw - 540px));
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:300 16px/1.7 "Mulish","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:rgba(15,25,29,.9)}
+html::before{content:"";position:fixed;top:0;left:0;width:100%;height:3px;z-index:70;background:var(--leaf);transform-origin:0 50%;transform:scaleX(0);animation:prog linear;animation-timeline:scroll(root)}
+@keyframes prog{to{transform:scaleX(1)}}
+::selection{background:var(--leaf);color:var(--on)}
+:lang(si) body,:lang(ta) body{line-height:1.85}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{margin:0}
+h2{font:600 clamp(1.9rem,3.4vw,2.7rem)/1.2 "Cormorant Garamond","Noto Serif Sinhala","Noto Sans Tamil",serif;letter-spacing:.01em}
+h3{font-weight:700;letter-spacing:.01em}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px var(--px);transition:padding .3s var(--ease),background .3s,box-shadow .3s}
+header.sc{padding-block:10px;background:rgba(15,25,29,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.brand{font:400 1.2rem/1 Anton,"Noto Sans Sinhala","Noto Sans Tamil",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav a{position:relative;color:#fff;text-decoration:none;font-weight:600;font-size:.82rem;letter-spacing:.05em;margin:0 10px;padding:8px 0;opacity:.85;transition:opacity .2s,color .2s}
+nav a::after{content:"";position:absolute;left:0;bottom:2px;height:2px;width:0;background:var(--leaf);transition:width .3s var(--ease)}
+nav a:hover,nav a.act{opacity:1;color:var(--leaf)}nav a:hover::after,nav a.act::after{width:100%}
+nav a[href="login.php"]{border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:5px 16px;margin:0 6px}nav a[href="login.php"]::after{display:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.lang{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;font-weight:700;font-size:.82rem;transition:background .25s,color .25s}
+.lang:hover{background:var(--leaf);color:var(--on);border-color:var(--leaf)}
+select.lang{appearance:none;-webkit-appearance:none;text-align:center}select.lang option{background:#15232A;color:#EAF0F1}
+:focus-visible{outline:3px solid var(--gem);outline-offset:3px}
+.hero{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw);min-height:min(100svh,860px);display:flex;flex-direction:column;text-align:center;color:#fff;background:linear-gradient(135deg,#0b2a2c,#1d3b2e 55%,#3a4a1c)}
+.hero::before{content:"";position:absolute;inset:-4%;z-index:-2;background:url(images/hero.jpg) center/cover;animation:kb 28s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(6,12,14,.6),rgba(6,12,14,.2) 42%,rgba(10,18,21,.96))}
+@keyframes kb{to{transform:scale(1.12) translate(-1.5%,1%)}}
+.hc{margin:auto 0;padding:130px var(--px) 30px}
+.hero h1{font:400 clamp(3.6rem,13.5vw,10.5rem)/.95 Anton,"Noto Sans Sinhala","Noto Sans Tamil",sans-serif;letter-spacing:.03em;text-transform:uppercase;animation:wipe 1.4s var(--ease) .1s backwards}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}}
+.tag{font-size:clamp(1rem,1.8vw,1.25rem);font-weight:400;max-width:34em;margin:20px auto 0;color:rgba(255,255,255,.92);animation:rise 1s .55s var(--ease) backwards}
+.hc .btn{animation:rise 1s .75s var(--ease) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:18px var(--px);background:rgba(8,14,16,.62);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.1);animation:rise 1s .95s var(--ease) backwards}
+@media(max-width:760px){.strip{grid-template-columns:1fr 1fr}}
+.fi{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;text-align:left;font-size:.82rem;font-weight:600;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .3s,color .3s}
+.fi:first-child,.fi:hover{border-color:var(--leaf);color:var(--leaf)}
+.ic{flex:none;width:30px;height:30px;border:1.5px solid var(--leaf);border-radius:50%;display:grid;place-items:center}.ic::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--leaf);transition:transform .3s var(--ease)}.fi:hover .ic::after{transform:scale(1.6)}
+.btn{position:relative;overflow:hidden;display:inline-block;margin-top:26px;background:var(--leaf);color:var(--on);border:0;border-radius:99px;padding:12px 34px;font:700 .95rem Mulish,"Noto Sans Sinhala","Noto Sans Tamil",sans-serif;letter-spacing:.03em;text-decoration:none;cursor:pointer;box-shadow:0 10px 26px rgba(181,185,47,.28);transition:transform .25s var(--ease),box-shadow .25s,background .25s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-120%)}
+.btn:hover{transform:translateY(-3px);background:#C6CA3A;box-shadow:0 16px 32px rgba(181,185,47,.38)}.btn:hover::after{transform:translateX(120%);transition:transform .7s}
+.btn:active{transform:scale(.97)}
+.btn.o{background:none;color:var(--leaf);border:1.5px solid var(--leaf);box-shadow:none;margin-top:0}
+.btn.o:hover{background:var(--leaf);color:var(--on)}
+section{padding:96px 0 10px;border-top:1px solid var(--line)}
+#places{border-top:0}
+section>h2{text-align:center}
+section>h2::after{content:"";display:block;width:70px;height:2px;margin:16px auto 0;background:var(--leaf)}
+.lead{color:var(--mute);max-width:38em;margin:14px auto 34px;text-align:center;font-size:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px;box-shadow:var(--sh)}
+.grid{display:grid;gap:24px}@media(min-width:820px){.grid.two{grid-template-columns:1fr 1fr}}
+.dgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.dcard{position:relative;aspect-ratio:3/4;padding:0;overflow:hidden;cursor:pointer;border:0;border-radius:4px;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.dcard:hover{transform:perspective(900px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:var(--sh2)}
+.pic{position:relative;overflow:hidden;height:172px}.dcard .pic{position:absolute;inset:0;height:auto}
+.ph{position:absolute;inset:0;transition:transform 1s var(--ease)}.dcard:hover .ph{transform:scale(1.1)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),transparent 35%,rgba(0,0,0,.55));pointer-events:none}
+.pr{position:absolute;left:12px;top:12px;z-index:2;color:#fff;font-weight:700;font-size:.78rem;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);padding:3px 11px;border-radius:99px}
+.fav{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#c0264b;cursor:pointer;font-size:16px;transition:transform .25s var(--ease)}.fav:hover{transform:scale(1.18)}
+.dcard .cb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:18px 16px;background:linear-gradient(transparent,rgba(5,10,12,.88));transition:background .4s,color .4s}
+.dcard:hover .cb,.dcard:focus-visible .cb{background:rgba(181,185,47,.95);color:var(--on)}
+.cb h3{font-size:1.1rem;margin:0 0 3px}.tg{color:var(--mute);font-size:.88rem}.dcard .tg{color:rgba(255,255,255,.8)}.dcard:hover .tg{color:#2d3510}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--land);border-radius:99px;margin-bottom:22px}
+#seg{display:flex;width:fit-content;margin:0 auto 28px}
+.seg button{border:0;background:none;color:var(--mute);padding:7px 22px;border-radius:99px;font-weight:700;font-size:.9rem;cursor:pointer;transition:background .25s,color .25s}
+.seg button:hover{color:#fff}.seg button.on{background:var(--leaf);color:var(--on)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px;text-align:center;margin-top:46px}
+.wc{width:86px;height:86px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--leaf);transition:background .35s,color .35s,transform .4s var(--ease)}
+.wc svg{width:36px;height:36px}.wi{padding-bottom:18px}
+.wi.on .wc,.wi:hover .wc{background:var(--leaf);color:var(--on);transform:translateY(-6px)}
+.wi b{display:block;margin-top:18px;font-size:.95rem;transition:color .3s}.wi.on b{color:var(--leaf)}
+.wi p{margin:8px auto 0;max-width:20em;color:var(--mute);font-size:.88rem}
+.split{display:grid;gap:60px;align-items:center;grid-template-columns:1.05fr .95fr}@media(max-width:820px){.split{grid-template-columns:1fr;gap:34px}}
+.collage{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:14px}
+.collage>div{position:relative;overflow:hidden;border-radius:3px;background:var(--land)}
+.collage>div::before{content:"";position:absolute;inset:0;background:var(--img) center/cover;transition:transform 1s var(--ease)}.collage>div:hover::before{transform:scale(1.1)}
+.c1{grid-row:1/4}.c2{grid-row:1/3}.c3{grid-row:3/4}
+.st h2{margin-bottom:22px}.st h2::after{content:"";display:block;width:150px;height:2px;margin-top:16px;background:var(--leaf)}
+.st p{color:var(--mute);line-height:1.95;margin:0}
+.mapframe{border:2px solid var(--leaf);padding:14px;border-radius:3px}
+.mapgrid{display:grid;gap:14px;grid-template-columns:1.7fr 1fr}@media(max-width:820px){.mapgrid{grid-template-columns:1fr}}
+#map{height:460px;border-radius:3px;isolation:isolate}
+#info{margin:0;display:flex;flex-direction:column;justify-content:center;background:rgba(21,35,42,.9)}#info h3{font:600 1.7rem "Cormorant Garamond","Noto Serif Sinhala","Noto Sans Tamil",serif;margin-bottom:6px}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--land);border-radius:99px;padding:2px 12px;margin:3px 5px 3px 0;font-size:.8rem;font-weight:600;color:var(--mute)}
+.mk{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--leaf);box-shadow:0 1px 6px rgba(0,0,0,.6)}
+.mk.on{background:var(--leaf);animation:mping 1.8s infinite}
+@keyframes mping{0%{box-shadow:0 0 0 0 rgba(181,185,47,.85)}100%{box-shadow:0 0 0 18px rgba(181,185,47,0)}}
+.lbl{background:rgba(8,14,16,.78);color:#fff;border:0;box-shadow:none;font-weight:700;font-size:12px;border-radius:4px}.leaflet-tooltip-right.lbl:before{border-right-color:rgba(8,14,16,.78)}
+.leaflet-control-layers,.leaflet-bar a{background:var(--card)!important;color:#fff!important;border-color:var(--line)!important}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:.9rem}
+input[type=number],input[type=text],input[type=email],input[type=date],textarea,select,.row input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color-scheme:dark;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(181,185,47,.25)}
+textarea{min-height:96px;resize:vertical}select{width:auto;min-width:200px}input[type=range]{accent-color:var(--leaf);width:220px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;gap:8px;align-items:center;margin:0;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer;transition:all .2s}
+.checks label:hover{border-color:var(--leaf)}.checks label:has(input:checked){background:var(--leaf);border-color:var(--leaf);color:var(--on)}.checks input{accent-color:#11190A}
+.hf{display:flex;gap:24px;flex-wrap:wrap;align-items:end;justify-content:center;margin-bottom:24px}
+.hot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-left:3px solid var(--leaf);transition:transform .3s var(--ease),box-shadow .3s}.hot:hover{transform:translateX(4px);box-shadow:var(--sh2)}
+.hot h3{font-size:1rem}.hot b{color:var(--leaf);white-space:nowrap;font-size:1.05rem}
+.frm{display:grid;gap:4px 20px;margin-bottom:8px}@media(min-width:700px){.frm{grid-template-columns:1fr 1fr}}.frm .full{grid-column:1/-1}
+.stop{position:relative;padding:0 0 4px 24px;margin:0 0 18px;border-left:1px solid var(--line);animation:slide .6s var(--ease) backwards}
+.stop::before{content:"";position:absolute;left:-7px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 4px var(--card)}.stop b{display:block}
+.stop:nth-child(2){animation-delay:.1s}.stop:nth-child(3){animation-delay:.2s}.stop:nth-child(4){animation-delay:.3s}.stop:nth-child(5){animation-delay:.4s}
+@keyframes slide{from{opacity:0;transform:translateX(-22px)}}
+.warn{color:#F2B65B;font-weight:700}.ok{color:var(--leaf);font-weight:700}
+#pano360{height:420px;border-radius:3px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh)}
+.vids{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.vid{aspect-ratio:16/10;border-radius:3px;color:#fff;display:grid;place-items:end start;font-weight:700;font-size:1.05rem;padding:16px 18px;box-shadow:var(--sh);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}.vid:hover{transform:translateY(-6px);box-shadow:var(--sh2)}
+.log{height:250px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;padding:14px;background:var(--bg);border-radius:4px}
+.msg{padding:10px 15px;border-radius:14px 14px 14px 3px;max-width:85%;background:var(--card);border:1px solid var(--line);animation:msg .35s var(--ease) backwards}
+.msg.me{align-self:flex-end;border:0;border-radius:14px 14px 3px 14px;background:var(--leaf);color:var(--on);font-weight:600}
+@keyframes msg{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.row{display:flex;gap:10px}.row input{flex:1;min-width:0}
+.row button{border:0;border-radius:99px;background:var(--leaf);color:var(--on);padding:0 26px;font-weight:700;cursor:pointer;transition:transform .2s var(--ease),background .2s}.row button:hover{transform:translateY(-2px);background:#C6CA3A}
+.modal{position:fixed;inset:0;background:rgba(4,10,12,.72);backdrop-filter:blur(6px);display:none;place-items:center;z-index:60;padding:16px}.modal.on{display:grid;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.mb{background:var(--card);border:1px solid var(--line);border-radius:6px;max-width:540px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 40px 90px rgba(0,0,0,.6)}.modal.on .mb{animation:pin .45s var(--ease) both}
+.mb h2::after{display:none}
+@keyframes pin{from{opacity:0;transform:scale(.93) translateY(18px)}}
+footer{margin-top:90px;padding:34px 0 44px;color:var(--mute);font-size:.88rem;text-align:center;border-top:1px solid var(--line)}
+.rv{opacity:0}.rv.in{opacity:1;animation:reveal .9s var(--ease) var(--d,0ms) backwards}
+@keyframes reveal{from{opacity:0;transform:translateY(30px)}}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:rgba(181,185,47,.4);border-radius:99px}::-webkit-scrollbar-track{background:var(--bg)}
+@media(max-width:760px){nav a:not([href="login.php"]){display:none}section{padding-top:64px}#map{height:340px}#pano360{height:300px}.hc{padding-top:110px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1}}
+.hero::before{inset:-16% -4%;translate:0 var(--py,0px)}
+.hc,.strip{position:relative;z-index:1}#fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.b3{position:absolute;left:12px;top:46px;z-index:2;color:var(--on);background:var(--gem);font-weight:700;font-size:.72rem;padding:2px 10px;border-radius:99px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(233,226,122,0)}0%{box-shadow:0 0 0 0 rgba(233,226,122,.6)}}
+#p360{border-radius:22px}
+.leaflet-tooltip-left.lbl:before{border-left-color:rgba(8,14,16,.78)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand" data-i="brand"></div>
+  <nav>
+    <a href="#planner" data-i="nPlan"></a><a href="#tour" data-i="nTour"></a><a href="#visitor" data-i="nVis"></a><a href="#chat" data-i="nChat"></a><a href="login.php">Admin</a>
+    <select class="lang" id="lang" aria-label="Language"><option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option><option value="de">Deutsch</option><option value="fr">Français</option></select>
+  </nav>
+</header>
+
+<div class="hero"><canvas id="fx" aria-hidden="true"></canvas>
+  <div class="hc">
+    <h1 data-i="hT"></h1>
+    <p class="tag" data-i="h1"></p>
+    <a href="#planner" class="btn" data-i="cta"></a>
+  </div>
+  <div class="strip">
+    <a class="fi" href="#planner"><span class="ic"></span><span data-i="f1"></span></a>
+    <a class="fi" href="#tour"><span class="ic"></span><span data-i="f2"></span></a>
+    <a class="fi" href="#mapsec"><span class="ic"></span><span data-i="f3"></span></a>
+    <a class="fi" href="#chat"><span class="ic"></span><span data-i="f4"></span></a>
+  </div>
+</div>
+
+<section id="places"><h2 data-i="pl"></h2><p class="lead" data-i="plp"></p><div class="seg" id="seg"></div><div class="dgrid" id="cards"></div></section>
+
+<section id="why"><h2 data-i="rT"></h2>
+<div class="why">
+<div class="wi on"><span class="wc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><b data-i="r1t"></b><p data-i="r1d"></p></div>
+<div class="wi"><span class="wc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 2-3 6 7z"/><circle cx="17" cy="6" r="1.6"/></svg></span><b data-i="r2t"></b><p data-i="r2d"></p></div>
+<div class="wi"><span class="wc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><b data-i="r3t"></b><p data-i="r3d"></p></div>
+</div></section>
+
+<section id="split"><div class="split">
+<div class="collage"><div class="c1" style="--img:url(images/sig.jpg)"></div><div class="c2" style="--img:url(images/nuw.jpg)"></div><div class="c3" style="--img:url(images/ell.jpg)"></div></div>
+<div class="st"><h2 data-i="sT"></h2><p data-i="sP"></p><a class="btn" href="#planner" data-i="sB"></a></div>
+</div></section>
+
+<section id="mapsec"><h2 data-i="mT"></h2><p class="lead" data-i="mP"></p>
+<div class="mapframe"><div class="mapgrid"><div id="map" role="region" aria-label="Map of Sri Lanka"></div><div id="info" class="card" aria-live="polite"></div></div></div></section>
+
+<section id="hotels"><h2 data-i="ht"></h2><p class="lead" data-i="hp"></p><div class="hf"><div><label for="hd" data-i="hd"></label><select id="hd"></select></div><div><label for="hpr"><span data-i="hm"></span> $<b id="hv">300</b></label><input type="range" id="hpr" min="20" max="300" step="10" value="300"></div></div><div class="dgrid" id="hgrid"></div></section>
+<div class="modal" id="modal"><div class="mb" id="mb"></div></div>
+
+<section id="planner">
+  <h2 data-i="pT"></h2>
+  <p class="lead" data-i="pP"></p>
+  <div class="grid two">
+    <div class="card">
+      <label for="bud" data-i="bud"></label><input id="bud" type="number" min="100" step="50" value="800">
+      <label for="days" data-i="days"></label><input id="days" type="number" min="1" max="21" value="7">
+      <label data-i="ints"></label>
+      <div class="checks" id="ints"></div>
+      <button class="btn" id="go" data-i="go"></button>
+    </div>
+    <div class="card" id="out" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="visitor"><h2 data-i="vT"></h2><p class="lead" data-i="vP"></p>
+<div class="card"><div class="frm">
+<div><label for="vn" data-i="vn"></label><input type="text" id="vn" autocomplete="name"></div>
+<div><label for="vc" data-i="vc"></label><input type="text" id="vc" autocomplete="country-name"></div>
+<div><label for="ve" data-i="ve"></label><input type="email" id="ve" autocomplete="email"></div>
+<div><label for="va" data-i="va"></label><input type="date" id="va"></div>
+<div><label for="vd" data-i="days"></label><input type="number" id="vd" min="1" max="60" value="7"></div>
+<div><label for="vb" data-i="bud"></label><input type="number" id="vb" min="0" step="50" value="800"></div>
+<div class="full"><label data-i="ints"></label><div class="checks" id="vints"></div></div>
+<div class="full"><label for="vm" data-i="vm"></label><textarea id="vm" maxlength="500"></textarea></div>
+</div><button class="btn" id="vs" data-i="vs"></button> <span id="vst" aria-live="polite"></span></div></section>
+
+<section id="tour">
+  <h2 data-i="tT"></h2>
+  <p class="lead" data-i="tP"></p>
+  <div id="pano360" style="height:380px;border-radius:12px;border:1px solid var(--line)"></div>
+  <div class="seg" id="p360" style="margin:10px 0 0"></div>
+  <div class="vids" style="margin-top:16px" id="vids"></div>
+</section>
+
+<section id="chat">
+  <h2 data-i="cT"></h2>
+  <div class="card">
+    <div class="log" id="log"></div>
+    <div class="row"><input id="q" aria-label="Question"><button id="ask" data-i="ask"></button></div>
+  </div>
+</section>
+
+<footer data-i="foot"></footer>
+</div>
+
+<!-- =====================================================================
+  ADD YOUR OWN DESTINATIONS HERE (no other code needs changing)
+  1. Copy the template below, remove the /* and */ marks, change the values.
+  2. Save your photos as  images/<id>.jpg  and  images/<id>360.jpg
+     (example: id "jaf" -> images/jaf.jpg and images/jaf360.jpg).
+  3. Separate several destinations with commas.
+====================================================================== -->
+<script>
+const EXTRA=[
+/*
+{
+  id:"jaf",                                  // 3 lowercase letters, must be unique
+  en:"Jaffna", si:"යාපනය", ta:"யாழ்ப்பாணம்",     // names shown in each language
+  tags:["culture","beach"],                  // any of: culture, nature, beach, hills
+  cost:55,                                   // rough cost per day in USD
+  blurb_en:"Fort, temples and northern flavours.",
+  blurb_si:"බලකොටුව, කෝවිල් සහ උතුරේ රස.",
+  lat:9.6615, lng:80.0255,                   // map position (Google Maps: right-click, copy coordinates)
+  emoji:"🛕", color1:"#b45309", color2:"#fbbf24",   // placeholder colours until your photo is added
+  hotels:[["Fort View Inn",60,4.2]]          // optional: [name, USD per night, rating]
+}
+*/
+];
+</script>
+<script>
+const D=[
+["anu","Anuradhapura","අනුරාධපුරය",76,130,["culture"],50,"Ancient capital and sacred stupas.","පුරාණ අගනුවර සහ පූජනීය දාගැබ්."],
+["tri","Trincomalee","ත්‍රිකුණාමලය",133,111,["beach","nature"],65,"Calm bays, snorkelling and whale watching.","සන්සුන් බොක්ක, ස්නෝකලිං සහ තල්මසුන් නැරඹීම."],
+["pol","Polonnaruwa","පොළොන්නරුව",117,157,["culture"],55,"Ruined royal city, best seen by bicycle.","පාපැදියෙන් නැරඹීමට හොඳ පුරාණ රාජධානිය."],
+["sig","Sigiriya","සීගිරිය",100,150,["culture","nature"],70,"Rock fortress with sunrise views.","උදාසන දසුන් සහිත පර්වත බලකොටුව."],
+["kan","Kandy","මහනුවර",91,204,["culture","hills"],60,"Temple of the Tooth and lake walks.","දළදා මාළිගාව සහ වැව් ඇවිදීම."],
+["nuw","Nuwara Eliya","නුවරඑළිය",101,227,["hills","nature"],70,"Tea estates and cool mountain air.","තේ වතු සහ සිසිල් කඳුකර සුළං."],
+["ell","Ella","ඇල්ල",121,238,["hills","nature"],55,"Nine Arches Bridge and hill hikes.","නව ආරුක්කු පාලම සහ කඳු චාරිකා."],
+["yal","Yala","යාල",152,271,["nature"],90,"Leopard and elephant safaris.","දිවියන් සහ අලි සෆාරි."],
+["gal","Galle","ගාල්ල",63,293,["culture","beach"],75,"Dutch fort and coastal walls.","ලන්දේසි බලකොටුව සහ වෙරළ තාප්ප."],
+["mir","Mirissa","මිරිස්ස",80,301,["beach"],70,"Beaches and whale season.","වෙරළ සහ තල්මසුන් කාලය."]
+];
+const TAG={culture:["Culture","ඓතිහාසික"],nature:["Nature & wildlife","ස්වභාවික"],beach:["Beaches","වෙරළ"],hills:["Hills & tea","කඳුකරය"]};
+const T={en:{hT:"Sri Lanka",f1:"AI trip planner",f2:"360° virtual tours",f3:"Interactive map",f4:"Sinhala & English",plp:"Tap a place to see details, hotels and what to expect.",rT:"Reasons For Choosing Us",r1t:"Smart planning",r1d:"Your budget, days and interests become a day-by-day route.",r2t:"See before you go",r2d:"360° views, photos and an interactive map of every stop.",r3t:"Two languages",r3d:"Every page works in Sinhala and English.",sT:"Here’s what makes a trip perfect",sP:"Whether it is a family holiday, a relaxed beach weekend or a hill-country adventure, tell us your budget, days and interests and get a route that fits.",sB:"Start planning",mT:"Explore The Island With Us",mP:"Pick a pin on the map, or switch to the satellite view.",nVis:"Your details",vT:"Visitor details",vP:"Tell us about your trip so our team can prepare your plan.",vn:"Name",vc:"Country",ve:"Email",va:"Arrival date",vm:"Message (optional)",vs:"Send details",vok:"Sent. Thank you!",vbad:"Please enter your name and a valid email.",vfail:"Could not send. Please try again.",aT:"Admin: visitor details",adl:"Download CSV",acnt:"submissions",noSub:"No submissions yet.",pl:"The Wonders Of Sri Lanka",ht:"Hotels",hp:"Sample stays with indicative prices per night (USD). Prices are demo data.",hd:"Destination",hm:"Max price",all:"All",saved:"Saved",close:"Close",onmap:"Show on map",stay:"Where to stay",nohotel:"No stays match yet.",brand:"Lanka Wander",nPlan:"Planner",nTour:"360° view",nChat:"Guide",h1:"Plan Sri Lanka around your budget, days and interests",lead:"Tap a place on the map, or let the planner build a route for you.",cta:"Build my trip",pT:"Trip planner",pP:"Enter your budget and time, pick what you enjoy, and get a day-by-day route.",bud:"Total budget per person (USD)",days:"Number of days",ints:"Interests",go:"Build my trip",tT:"360° view and videos",tP:"Drag to look around in 360°. Use the button in the corner for fullscreen.",cT:"Ask the travel guide",ask:"Ask",ph:"Try: beaches, Ella, budget",foot:"Costs are rough estimates for food, stay and transport. Check current prices before booking.",day:"Day",days_:"Days",total:"Estimated total",over:"Your budget is below the estimate for this route. Try fewer days or a higher budget.",perDay:"per day",empty:"Your route will appear here.",hi:"Hello! Ask me about a place, a theme like beaches, or costs.",nf:"I can answer about these places: ",cost:"Daily costs run from $",to:" to $",pick:"Good fits for that: "},
+si:{hT:"ශ්‍රී ලංකාව",f1:"AI සංචාර සැලසුම්කරු",f2:"360° අතථ්‍ය සංචාර",f3:"අන්තර්ක්‍රියාකාරී සිතියම",f4:"සිංහල සහ English",plp:"විස්තර, නවාතැන් සහ බලාපොරොත්තු විය හැකි දේ බැලීමට ස්ථානයක් ස්පර්ශ කරන්න.",rT:"අපව තෝරාගැනීමට හේතු",r1t:"ස්මාර්ට් සැලසුම්",r1d:"ඔබේ අයවැය, දින සහ රුචිකම් දිනපතා ගමන් මාර්ගයක් බවට පත් වේ.",r2t:"යාමට පෙර බලන්න",r2d:"සෑම ස්ථානයකම 360° දසුන්, ඡායාරූප සහ සිතියම.",r3t:"භාෂා දෙකක්",r3d:"සෑම පිටුවක්ම සිංහල සහ ඉංග්‍රීසියෙන් ක්‍රියා කරයි.",sT:"සංචාරයක් පරිපූර්ණ කරන දේ",sP:"පවුලේ නිවාඩුවක්, වෙරළ සති අන්තයක් හෝ කඳුකර වික්‍රමයක් වේවා, ඔබේ අයවැය, දින සහ රුචිකම් කියන්න, ගැලපෙන ගමන් මාර්ගයක් ලබාගන්න.",sB:"සැලසුම් කිරීම ආරම්භ කරන්න",mT:"අප සමඟ දිවයින ගවේෂණය කරන්න",mP:"සිතියමේ ස්ථානයක් තෝරන්න, නැතහොත් චන්ද්‍රිකා දසුනට මාරු වන්න.",nVis:"ඔබේ තොරතුරු",vT:"සංචාරකයාගේ තොරතුරු",vP:"ඔබේ ගමන ගැන අපට කියන්න, එවිට අපගේ කණ්ඩායමට ඔබේ සැලැස්ම සකසන්න පුළුවන්.",vn:"නම",vc:"රට",ve:"විද්‍යුත් තැපෑල",va:"පැමිණෙන දිනය",vm:"පණිවිඩය (අවශ්‍ය නම්)",vs:"තොරතුරු යවන්න",vok:"යවන ලදී. ස්තූතියි!",vbad:"කරුණාකර නම සහ නිවැරදි විද්‍යුත් තැපෑල ඇතුළත් කරන්න.",vfail:"යැවීමට නොහැකි විය. නැවත උත්සාහ කරන්න.",aT:"පරිපාලක: සංචාරක තොරතුරු",adl:"CSV බාගන්න",acnt:"ඉදිරිපත් කිරීම්",noSub:"තවම ඉදිරිපත් කිරීම් නැත.",pl:"ශ්‍රී ලංකාවේ අසිරිය",ht:"හෝටල්",hp:"රාත්‍රියකට දළ මිල (ඩොලර්) සහිත නිදර්ශන නවාතැන්. මිල ගණන් demo දත්ත වේ.",hd:"ගමනාන්තය",hm:"උපරිම මිල",all:"සියල්ල",saved:"සුරැකි",close:"වසන්න",onmap:"සිතියමේ පෙන්වන්න",stay:"නවාතැන්",nohotel:"ගැලපෙන නවාතැන් නැත.",brand:"ලංකා සංචාරය",nPlan:"සැලසුම්කරු",nTour:"360° දසුන",nChat:"මඟපෙන්වන්නා",h1:"ඔබේ අයවැය, දින සහ රුචිකම් අනුව ශ්‍රී ලංකාව සැලසුම් කරන්න",lead:"සිතියමේ ස්ථානයක් ස්පර්ශ කරන්න, නැතහොත් සැලසුම්කරුට ගමන් මාර්ගයක් සාදා දීමට ඉඩ දෙන්න.",cta:"මගේ ගමන සාදන්න",pT:"සංචාර සැලසුම්කරු",pP:"අයවැය සහ කාලය ඇතුළත් කර, ඔබ කැමති දේ තෝරා, දිනපතා ගමන් මාර්ගයක් ලබාගන්න.",bud:"පුද්ගලයෙකුට මුළු අයවැය (ඩොලර්)",days:"දින ගණන",ints:"රුචිකම්",go:"මගේ ගමන සාදන්න",tT:"360° දසුන සහ වීඩියෝ",tP:"වටපිටාව 360°න් බැලීමට ඇදගන්න. සම්පූර්ණ තිරයට යාමට කෙළවරේ ඇති බොත්තම භාවිත කරන්න.",cT:"සංචාර මඟපෙන්වන්නාගෙන් අසන්න",ask:"අසන්න",ph:"උදා: වෙරළ, ඇල්ල, අයවැය",foot:"වියදම් යනු ආහාර, නවාතැන් සහ ප්‍රවාහන සඳහා දළ ඇස්තමේන්තු වේ. වෙන්කිරීමට පෙර වත්මන් මිල පරීක්ෂා කරන්න.",day:"දිනය",days_:"දින",total:"ඇස්තමේන්තු මුළු වියදම",over:"මෙම ගමන් මාර්ගයේ ඇස්තමේන්තුවට වඩා ඔබේ අයවැය අඩුය. දින අඩු කරන්න, නැතහොත් අයවැය වැඩි කරන්න.",perDay:"දිනකට",empty:"ඔබේ ගමන් මාර්ගය මෙහි දිස්වේ.",hi:"ආයුබෝවන්! ස්ථානයක්, වෙරළ වැනි තේමාවක් හෝ වියදම් ගැන අසන්න.",nf:"මට පිළිතුරු දිය හැකි ස්ථාන: ",cost:"දිනපතා වියදම $",to:" සිට $",pick:"ගැලපෙන ස්ථාන: "}};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TA={anu:"அனுராதபுரம்",tri:"திருகோணமலை",pol:"பொலன்னறுவை",sig:"சிகிரியா",kan:"கண்டி",nuw:"நுவரெலியா",ell:"எல்ல",yal:"யால",gal:"காலி",mir:"மிரிஸ்ஸ"};
+T.en.v360="View in 360°";T.en.nxt="Next:";T.si.v360="360° දසුන බලන්න";T.si.nxt="ඊළඟ:";
+T.ta={brand:"லங்கா வாண்டர்",nPlan:"திட்டமிடல்",nTour:"360° காட்சி",nChat:"வழிகாட்டி",nVis:"உங்கள் விவரங்கள்",hT:"இலங்கை",h1:"உங்கள் பட்ஜெட், நாட்கள், விருப்பங்களுக்கு ஏற்ப இலங்கையைத் திட்டமிடுங்கள்",cta:"என் பயணத்தை உருவாக்கு",f1:"AI பயணத் திட்டம்",f2:"360° மெய்நிகர் சுற்றுலா",f3:"ஊடாடும் வரைபடம்",f4:"பல மொழிகள்",pl:"இலங்கையின் அதிசயங்கள்",plp:"விவரங்கள், தங்குமிடங்கள் அறிய ஒரு இடத்தைத் தொடவும்.",rT:"எங்களைத் தேர்வு செய்வதற்கான காரணங்கள்",r1t:"புத்திசாலித் திட்டமிடல்",r2t:"போவதற்கு முன் பாருங்கள்",r3t:"பல மொழிகள்",sT:"ஒரு பயணத்தை முழுமையாக்குவது எது",sB:"திட்டமிடத் தொடங்கு",mT:"எங்களுடன் தீவை ஆராயுங்கள்",mP:"வரைபடத்தில் ஒரு இடத்தைத் தேர்ந்தெடுக்கவும்.",ht:"ஹோட்டல்கள்",hd:"சேருமிடம்",hm:"அதிகபட்ச விலை",all:"அனைத்தும்",saved:"சேமித்தவை",close:"மூடு",onmap:"வரைபடத்தில் காட்டு",stay:"தங்குமிடம்",pT:"பயணத் திட்டமிடுபவர்",pP:"பட்ஜெட்டையும் நேரத்தையும் உள்ளிட்டு, விருப்பங்களைத் தேர்ந்தெடுத்து, தினசரி வழியைப் பெறுங்கள்.",bud:"ஒருவருக்கான மொத்த பட்ஜெட் (USD)",days:"நாட்களின் எண்ணிக்கை",ints:"விருப்பங்கள்",go:"என் பயணத்தை உருவாக்கு",tT:"360° காட்சி மற்றும் வீடியோக்கள்",tP:"360°யில் சுற்றிப் பார்க்க இழுக்கவும்.",cT:"பயண வழிகாட்டியிடம் கேளுங்கள்",ask:"கேள்",ph:"உதா: கடற்கரை, எல்ல, பட்ஜெட்",vT:"பார்வையாளர் விவரங்கள்",vn:"பெயர்",vc:"நாடு",ve:"மின்னஞ்சல்",va:"வரும் தேதி",vm:"செய்தி (விருப்பம்)",vs:"விவரங்களை அனுப்பு",day:"நாள்",days_:"நாட்கள்",total:"மதிப்பிடப்பட்ட மொத்தம்",perDay:"ஒரு நாளுக்கு",empty:"உங்கள் வழி இங்கே தோன்றும்.",hi:"வணக்கம்! ஒரு இடம், கடற்கரை போன்ற தலைப்பு அல்லது செலவுகள் பற்றிக் கேளுங்கள்.",v360:"360° காட்சியைப் பார்",nxt:"அடுத்து:",g_culture:"பாரம்பரியம்",g_nature:"இயற்கை",g_beach:"கடற்கரை",g_hills:"மலைநாடு"};
+T.de={nPlan:"Planer",nTour:"360°-Ansicht",nChat:"Reiseführer",nVis:"Ihre Daten",h1:"Sri Lanka nach Budget, Tagen und Interessen planen",cta:"Meine Reise erstellen",f1:"KI-Reiseplaner",f2:"360°-Rundgänge",f3:"Interaktive Karte",f4:"Mehrsprachig",pl:"Die Wunder Sri Lankas",plp:"Tippen Sie auf einen Ort für Details und Unterkünfte.",rT:"Gründe, uns zu wählen",r1t:"Intelligente Planung",r2t:"Vorher ansehen",r3t:"Mehrere Sprachen",sT:"Was eine Reise perfekt macht",sB:"Planung starten",mT:"Entdecken Sie die Insel mit uns",mP:"Wählen Sie einen Pin auf der Karte oder die Satellitenansicht.",ht:"Hotels",hd:"Reiseziel",hm:"Höchstpreis",all:"Alle",saved:"Gemerkt",close:"Schließen",onmap:"Auf der Karte zeigen",stay:"Unterkunft",pT:"Reiseplaner",pP:"Budget und Zeit eingeben, Interessen wählen und eine Tagesroute erhalten.",bud:"Gesamtbudget pro Person (USD)",days:"Anzahl der Tage",ints:"Interessen",go:"Meine Reise erstellen",tT:"360°-Ansicht und Videos",tP:"Ziehen, um sich in 360° umzusehen.",cT:"Fragen Sie den Reiseführer",ask:"Fragen",ph:"Z. B. Strände, Ella, Budget",vT:"Besucherdaten",vn:"Name",vc:"Land",ve:"E-Mail",va:"Ankunftsdatum",vm:"Nachricht (optional)",vs:"Daten senden",day:"Tag",days_:"Tage",total:"Geschätzte Summe",perDay:"pro Tag",empty:"Ihre Route erscheint hier.",hi:"Hallo! Fragen Sie nach einem Ort, einem Thema wie Strände oder nach Kosten.",v360:"In 360° ansehen",nxt:"Weiter:",g_culture:"Kultur",g_nature:"Natur & Tierwelt",g_beach:"Strände",g_hills:"Hochland & Tee"};
+T.fr={nPlan:"Planificateur",nTour:"Vue 360°",nChat:"Guide",nVis:"Vos infos",h1:"Planifiez le Sri Lanka selon votre budget, vos jours et vos envies",cta:"Créer mon voyage",f1:"Planificateur IA",f2:"Visites virtuelles 360°",f3:"Carte interactive",f4:"Plusieurs langues",pl:"Les merveilles du Sri Lanka",plp:"Touchez un lieu pour voir détails et hébergements.",rT:"Pourquoi nous choisir",r1t:"Planification intelligente",r2t:"Voir avant de partir",r3t:"Plusieurs langues",sT:"Ce qui rend un voyage parfait",sB:"Commencer",mT:"Explorez l’île avec nous",mP:"Choisissez un repère sur la carte ou passez en vue satellite.",ht:"Hôtels",hd:"Destination",hm:"Prix max",all:"Tout",saved:"Favoris",close:"Fermer",onmap:"Voir sur la carte",stay:"Où dormir",pT:"Planificateur de voyage",pP:"Indiquez budget et durée, choisissez vos envies et obtenez un itinéraire jour par jour.",bud:"Budget total par personne (USD)",days:"Nombre de jours",ints:"Centres d’intérêt",go:"Créer mon voyage",tT:"Vue 360° et vidéos",tP:"Faites glisser pour regarder autour de vous à 360°.",cT:"Demandez au guide",ask:"Demander",ph:"Ex. : plages, Ella, budget",vT:"Informations visiteur",vn:"Nom",vc:"Pays",ve:"E-mail",va:"Date d’arrivée",vm:"Message (facultatif)",vs:"Envoyer",day:"Jour",days_:"Jours",total:"Total estimé",perDay:"par jour",empty:"Votre itinéraire apparaîtra ici.",hi:"Bonjour ! Posez une question sur un lieu, un thème comme les plages, ou les coûts.",v360:"Voir en 360°",nxt:"Suivant :",g_culture:"Culture",g_nature:"Nature et faune",g_beach:"Plages",g_hills:"Montagne et thé"};
+const KW={beach:["beach","වෙරළ","sea","whale","තල්මස"],hills:["hill","tea","cool","කඳු","තේ"],nature:["wildlife","safari","nature","leopard","සෆාරි","ස්වභාවික"],culture:["temple","history","culture","ancient","ඓතිහාසික","පුරාණ"]};
+let lang=(()=>{try{const v=localStorage.getItem('lw_lang')||navigator.language.slice(0,2);return['en','si','ta','de','fr'].includes(v)?v:'en'}catch(e){return'en'}})(),sel="sig",lastPlan=null;
+const E={anu:["🪷","#a16207","#fde047"],tri:["🏝️","#0891b2","#a5f3fc"],pol:["🏛️","#b45309","#fbbf24"],sig:["🏰","#9a3412","#fb923c"],kan:["🛕","#be123c","#fda4af"],nuw:["🍃","#047857","#6ee7b7"],ell:["🚂","#6d28d9","#a78bfa"],yal:["🐆","#15803d","#86efac"],gal:["⚓","#0e7490","#67e8f9"],mir:["🐋","#0369a1","#38bdf8"]};
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});
+let fav=new Set(),onlyFav=false;
+try{fav=new Set(JSON.parse(localStorage.getItem('lw_fav')||'[]'))}catch(e){}
+const H=[['anu','Sacred City Inn',45,4.1],['anu','Bo Tree Guesthouse',30,4.3],['tri','Harbour View Hotel',90,4.2],['tri','Nilaveli Beach Cabanas',55,4.4],['pol','Ancient City Lodge',50,4.0],['sig','Jungle Rock Lodge',60,4.2],['sig','Heritage Lake Resort',140,4.5],['kan','Lakeside Guesthouse',35,4.0],['kan','Hilltop Royal Villa',110,4.4],['nuw','Tea Valley Retreat',150,4.7],['ell','Misty Peak Homestay',45,4.6],['yal','Safari Tented Camp',180,4.6],['gal','Old Town Rooms',50,4.1],['gal','Fort Boutique Hotel',220,4.8],['mir','Palm Cabana',40,4.3],['mir','Whale Bay Beach Resort',120,4.4]];
+function tog(id){fav.has(id)?fav.delete(id):fav.add(id);try{localStorage.setItem('lw_fav',JSON.stringify([...fav]))}catch(e){}cards();rv()}
+function seg(){$('#seg').innerHTML=`<button class='${onlyFav?'':'on'}' data-v='0'>${t('all')}</button><button class='${onlyFav?'on':''}' data-v='1'>♥ ${t('saved')}</button>`;
+ $('#seg').onclick=e=>{const b=e.target.closest('button');if(b){onlyFav=b.dataset.v=='1';seg();cards();rv()}}}
+function hcard(h){const d=D.find(x=>x[0]==h[0]);return `<div class='card hot'><div><h3 style='margin:0'>${h[1]}</h3><div class='tg'>${nm(d)} · ★${h[3]}</div></div><b>$${h[2]}</b></div>`}
+function hotels(){const v=$('#hd').value,m=+$('#hpr').value;$('#hv').textContent=m;
+ $('#hgrid').innerHTML=H.filter(h=>(v=='all'||h[0]==v)&&h[2]<=m).map(hcard).join('')||`<p class='tg'>${t('nohotel')}</p>`;rv()}
+function hsel(){const c=$('#hd').value||'all';$('#hd').innerHTML=`<option value='all'>${t('all')}</option>`+D.map(d=>`<option value='${d[0]}'>${nm(d)}</option>`).join('');$('#hd').value=c}
+function openM(id){const d=D.find(x=>x[0]==id),e=E[id],hs=H.filter(h=>h[0]==id);
+ $('#mb').innerHTML=`<div class='pic' style='height:150px;background:url(images/${id}.jpg) center/cover,linear-gradient(135deg,${e[1]},${e[2]})'></div><div style='padding:20px'><h2>${nm(d)}</h2><div>${d[5].map(g=>`<span class='chip'>${tg(g)}</span>`).join('')}<span class='chip'>~$${d[6]} ${t('perDay')}</span></div><p>${bl(d)}</p><h3>${t('stay')}</h3>${hs.map(h=>`<div class='tg'>🏨 ${h[1]} · $${h[2]} · ★${h[3]}</div>`).join('')||`<div class='tg'>${t('nohotel')}</div>`}<p style='text-align:right;margin-bottom:0'><button class='btn o' id='mm'>${t('onmap')}</button> <button class='btn o' id='m3'>${t('v360')}</button> <button class='btn' id='mc'>${t('close')}</button></p></div>`;
+ $('#modal').classList.add('on');$('#mc').onclick=closeM;$('#m3').onclick=()=>{closeM();loadPano(id);document.querySelector('#tour').scrollIntoView({behavior:'smooth'})};$('#mm').onclick=()=>{sel=id;pins();info();closeM();document.querySelector('#mapsec').scrollIntoView({behavior:'smooth'})}}
+function closeM(){$('#modal').classList.remove('on')}
+let DB=null,UID=null,rows=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function vints(){const c=[...document.querySelectorAll('#vints input:checked')].map(i=>i.value);$('#vints').innerHTML=Object.keys(TAG).map(k=>`<label><input type='checkbox' value='${k}' ${c.includes(k)?'checked':''}> ${tg(k)}</label>`).join('')}
+async function sendV(){const n=$('#vn').value.trim(),e=$('#ve').value.trim(),st=$('#vst');
+ if(!n||!/^\S+@\S+\.\S+$/.test(e)){st.className='warn';st.textContent=t('vbad');return}
+ const rec={name:n,country:$('#vc').value.trim(),email:e,arrival:$('#va').value,days:+$('#vd').value||0,budget:+$('#vb').value||0,interests:[...document.querySelectorAll('#vints input:checked')].map(i=>i.value),message:$('#vm').value.trim().slice(0,500),ts:Date.now()};
+ try{const r=await fetch('submit.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});if(!r.ok)throw 0;st.className='ok';st.textContent=t('vok')}catch(x){st.className='warn';st.textContent=t('vfail')}}
+function adminHead(){$('#ah').innerHTML=['vn','vc','ve','va','days','bud','ints','vm'].map(k=>`<th>${t(k)}</th>`).join('')}
+function renderAdmin(){$('#acount').textContent=rows.length+' '+t('acnt');
+ $('#ab').innerHTML=rows.map(r=>`<tr>${[r.name,r.country,r.email,r.arrival,r.days,'$'+r.budget,(r.interests||[]).map(g=>TAG[g]?tg(g):g).join(', '),r.message].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan='8'>${t('noSub')}</td></tr>`}
+async function csv(){const dl=await claude.use('downloads');if(!dl)return;
+ const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const body=rows.map(r=>[r.name,r.country,r.email,r.arrival,r.days,r.budget,(r.interests||[]).join('; '),r.message].map(q).join(','));
+ try{await dl.save({filename:'visitors.csv',data:['name,country,email,arrival,days,budget,interests,message',...body].join('\n')})}catch(e){}}
+function rv(){document.querySelectorAll("section>h2,section>p,.card,.vid,.wi,.collage>div,.st").forEach(e=>{if(!e.classList.contains("rv")){e.classList.add("rv");e.style.setProperty("--d",(Array.prototype.indexOf.call(e.parentNode.children,e)%8)*70+"ms");io.observe(e)}})}
+function cards(){$("#cards").innerHTML=D.filter(d=>!onlyFav||fav.has(d[0])).map(d=>{const e=E[d[0]];return `<div class="card dcard" tabindex="0" data-id="${d[0]}"><div class="pic"><div class="ph" style="background:url(images/${d[0]}.jpg) center/cover,linear-gradient(135deg,${e[1]},${e[2]})"></div><span class="pr">~$${d[6]}</span><span class="b3">360°</span><button class="fav" data-f="${d[0]}" aria-label="Save">${fav.has(d[0])?"♥":"♡"}</button></div><div class="cb"><h3>${nm(d)}</h3><div class="tg">${bl(d)}</div></div></div>`}).join("");
+ document.querySelectorAll(".dcard").forEach(c=>{c.onclick=e=>{const f=e.target.closest('[data-f]');if(f){e.stopPropagation();tog(f.dataset.f);return}openM(c.dataset.id)};c.onkeydown=e=>{if(e.key=='Enter')openM(c.dataset.id)}})}
+const $=s=>document.querySelector(s),t=k=>T[lang][k]??T.en[k],nm=d=>lang=="si"?d[2]:lang=="ta"?TA[d[0]]:d[1],bl=d=>lang=="si"?d[8]:d[7],tg=g=>T[lang]["g_"+g]||TAG[g][lang=="si"?1:0];
+
+const LL={anu:[8.3114,80.4037],tri:[8.5874,81.2152],pol:[7.9403,81.0188],sig:[7.957,80.7603],kan:[7.2906,80.6337],nuw:[6.9497,80.7891],ell:[6.8667,81.0466],yal:[6.3724,81.5185],gal:[6.0329,80.217],mir:[5.9483,80.4716]};
+let MAP=null,LAYER=null;
+function pins(){if(!window.L)return;
+ if(!MAP){MAP=L.map('map',{scrollWheelZoom:false,zoomSnap:.25});
+  const ES='https://server.arcgisonline.com/ArcGIS/rest/services/',AT='Tiles &copy; Esri';
+  const dark=L.tileLayer(ES+'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:AT}).addTo(MAP),
+   street=L.tileLayer(ES+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:AT}),
+   sat=L.tileLayer(ES+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery &copy; Esri'});
+  L.control.layers({'Dark':dark,'Street':street,'Satellite':sat}).addTo(MAP);LAYER=L.layerGroup().addTo(MAP);
+  const fit=()=>{MAP.invalidateSize();MAP.fitBounds(L.latLngBounds(Object.values(LL)).pad(.25))};
+  fit();setTimeout(fit,400);addEventListener('resize',fit)}
+ LAYER.clearLayers();
+ D.forEach(d=>{const m=L.marker(LL[d[0]],{icon:L.divIcon({className:'',html:`<div class='mk${d[0]==sel?' on':''}'></div>`,iconSize:[16,16]}),title:nm(d)}).addTo(LAYER);
+  const lf={sig:1,nuw:1}[d[0]];m.bindTooltip(nm(d),{permanent:true,direction:lf?'left':'right',offset:[lf?-10:10,0],className:'lbl'});
+  m.on('click',()=>{sel=d[0];pins();info()})})}
+function info(){const d=D.find(x=>x[0]==sel);$("#info").innerHTML=`<h3>${nm(d)}</h3><div>${bl(d)}</div><div>${d[5].map(g=>`<span class="chip">${tg(g)}</span>`).join("")}<span class="chip">~$${d[6]} ${t("perDay")}</span></div>`}
+function ints(){const c=[...document.querySelectorAll("#ints input:checked")].map(i=>i.value);$("#ints").innerHTML=Object.keys(TAG).map(k=>`<label><input type="checkbox" value="${k}" ${c.includes(k)||!c.length&&!window._i?"checked":""}> ${tg(k)}</label>`).join("");window._i=1}
+function alloc(p,n){const b=Math.floor(n/p.length),x=n%p.length;let s=1;return p.map((d,i)=>{const k=b+(i<x?1:0),r={d,from:s,to:s+k-1,k};s+=k;return r})}
+function build(){const b=+$("#bud").value||0,n=Math.max(1,Math.min(21,+$("#days").value||1));
+ const c=[...document.querySelectorAll("#ints input:checked")].map(i=>i.value);const w=c.length?c:Object.keys(TAG);
+ const sc=d=>d[5].filter(g=>w.includes(g)).length;
+ let list=D.filter(d=>sc(d)>0).sort((a,z)=>sc(z)-sc(a));
+ let pick=list.slice(0,Math.max(1,Math.min(list.length,Math.ceil(n/2))));
+ const cost=p=>alloc(p,n).reduce((s,r)=>s+r.k*r.d[6],0);
+ while(cost(pick)>b&&pick.length>1)pick.pop();
+ pick.sort((a,z)=>D.indexOf(a)-D.indexOf(z));
+ lastPlan={r:alloc(pick,n),total:cost(pick),b};showPlan()}
+function showPlan(){if(!lastPlan){$("#out").textContent=t("empty");return}
+ const{r,total,b}=lastPlan;
+ $("#out").innerHTML=r.map(x=>`<div class="stop"><b>${x.k>1?t("days_")+" "+x.from+"–"+x.to:t("day")+" "+x.from} · ${nm(x.d)}</b>${bl(x.d)}</div>`).join("")+`<p><b>${t("total")}: ~$${total}</b></p>`+(total>b?`<p class="warn">${t("over")}</p>`:"")}
+function reply(q){const ql=q.toLowerCase();
+ const d=D.find(x=>ql.includes(x[1].toLowerCase())||q.includes(x[2]));
+ if(d)return`${nm(d)}: ${bl(d)} ~$${d[6]} ${t("perDay")}.`;
+ for(const g in KW)if(KW[g].some(w=>ql.includes(w)))return t("pick")+D.filter(x=>x[5].includes(g)).map(nm).join(", ")+".";
+ if(/budget|cost|price|අයවැය|මිල|වියදම/.test(ql)){const v=D.map(x=>x[6]);return t("cost")+Math.min(...v)+t("to")+Math.max(...v)+"."}
+ return t("nf")+D.map(nm).join(", ")+"."}
+function say(m,me){const e=document.createElement("div");e.className="msg"+(me?" me":"");e.textContent=m;$("#log").append(e);$("#log").scrollTop=1e9}
+function send(){const q=$("#q").value.trim();if(!q)return;say(q,1);say(reply(q));$("#q").value=""}
+function vids(){$("#vids").innerHTML=["sig","ell","mir","gal"].map(id=>{const d=D.find(x=>x[0]==id);return `<div class="vid" data-id="${id}" style="cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),url(images/${id}.jpg) center/cover,linear-gradient(135deg,var(--sea),var(--leaf))">${nm(d)}</div>`}).join("");
+ document.querySelectorAll(".vid").forEach(v=>v.onclick=()=>openM(v.dataset.id))}
+function apply(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+ $("#lang").value=lang;$("#q").placeholder=t("ph");pins();info();ints();showPlan();vids();cards();seg();hsel();hotels();vints();rv();pbtn();if(pcur)loadPano(pcur,1);$("#log").innerHTML="";say(t("hi"))}
+$("#lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem('lw_lang',lang)}catch(x){}apply();if(!RM)document.querySelectorAll('.hc,section').forEach(el=>el.animate([{opacity:.15,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:550,easing:'ease-out'}))};
+$("#go").onclick=build;$("#ask").onclick=send;$("#q").onkeydown=e=>{if(e.key=="Enter")send()};
+$('#hd').onchange=hotels;$('#hpr').oninput=hotels;$('#vs').onclick=sendV;
+$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};document.addEventListener('keydown',e=>{if(e.key=='Escape')closeM()});
+EXTRA.forEach(x=>{if(!x.id||D.some(d=>d[0]==x.id))return;D.push([x.id,x.en,x.si||x.en,0,0,x.tags||["culture"],x.cost||50,x.blurb_en||"",x.blurb_si||x.blurb_en||""]);E[x.id]=[x.emoji||"📍",x.color1||"#0e7490",x.color2||"#67e8f9"];LL[x.id]=[x.lat??7.8,x.lng??80.7];TA[x.id]=x.ta||x.en;(x.hotels||[]).forEach(h=>H.push([x.id,h[0],h[1],h[2]||4]))});
+const P=D.map(d=>d[0]);let pv=null,pcur='';
+function gen(id){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),e=E[id];let q=0;for(const ch of id)q=q*31+ch.charCodeAt(0);const r=i=>((Math.sin(q*12.9898+i*78.233)*43758.5453)%1+1)%1;
+ let g=x.createLinearGradient(0,0,0,H*.55);g.addColorStop(0,'#0b1a2a');g.addColorStop(.55,e[1]);g.addColorStop(1,e[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ const sx=W*(.15+r(1)*.7),sg=x.createRadialGradient(sx,H*.5,4,sx,H*.5,260);sg.addColorStop(0,'rgba(255,248,210,1)');sg.addColorStop(.2,'rgba(255,230,150,.55)');sg.addColorStop(1,'rgba(255,230,150,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
+ for(let L=0;L<4;L++){const base=H*(.5+L*.045),amp=40+L*14;x.beginPath();x.moveTo(0,H);for(let px=0;px<=W;px+=8){let y=base;for(let k=1;k<=3;k++)y-=amp/k*(.5+.5*Math.sin(6.2832*(k+L)*px/W+r(L*5+k)*6.3));x.lineTo(px,y)}x.lineTo(W,H);x.closePath();x.fillStyle='hsl('+(150+L*10+r(9)*60)+','+(30+L*6)+'%,'+(30-L*6)+'%)';x.fill()}
+ return c.toDataURL('image/jpeg',.85)}
+function probe(id){return new Promise(res=>{const im=new Image();im.onload=()=>res({f:im.src,r:im.width/im.height});im.onerror=()=>res({f:gen(id),r:2});im.src='images/'+id+'360.jpg'})}
+function pbtn(){$('#p360').innerHTML=P.map(id=>`<button class='${id==pcur?'on':''}' data-i='${id}'>${nm(D.find(d=>d[0]==id))}</button>`).join('')}
+async function loadPano(id,keep){if(!window.pannellum)return;const d=D.find(x=>x[0]==id),n=D[(D.indexOf(d)+1)%D.length],a=keep&&pv?[pv.getYaw(),pv.getPitch()]:[0,0];pcur=id;pbtn();
+ const p=await probe(id);if(pcur!=id)return;
+ const o={type:'equirectangular',panorama:p.f,autoLoad:true,autoRotate:-2,yaw:a[0],pitch:a[1],hfov:100,hotSpots:[{pitch:-4,yaw:20,type:'info',text:nm(d)+': '+bl(d)},{pitch:-8,yaw:150,type:'info',text:t('nxt')+' '+nm(n),clickHandlerFunc:()=>loadPano(n[0])}]};
+ if(p.r<1.95){const v=60;o.vaov=v;o.haov=Math.min(360,Math.round(v*p.r));o.minPitch=-v/2;o.maxPitch=v/2;o.pitch=0}
+ try{if(pv)pv.destroy();pv=pannellum.viewer('pano360',o)}catch(e){}}
+$('#p360').onclick=e=>{const b=e.target.closest('button');if(b)loadPano(b.dataset.i)};
+document.addEventListener('scroll',()=>document.querySelector('header').classList.toggle('sc',scrollY>8),{passive:true});
+const navs=[...document.querySelectorAll('nav a[href^="#"]')];
+const so=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)navs.forEach(l=>l.classList.toggle('act',l.getAttribute('href')=='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+navs.forEach(l=>{const el=document.querySelector(l.getAttribute('href'));if(el)so.observe(el)});
+document.querySelectorAll('.wi').forEach(w=>w.onmouseenter=()=>document.querySelectorAll('.wi').forEach(x=>x.classList.toggle('on',x==w)));
+if(!RM){
+ $('#cards').addEventListener('pointermove',e=>{const c=e.target.closest('.dcard');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*10+'deg');c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')});
+ $('#cards').addEventListener('pointerout',e=>{const c=e.target.closest('.dcard');if(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
+ addEventListener('scroll',()=>document.querySelector('.hero').style.setProperty('--py',Math.min(scrollY,900)*.14+'px'),{passive:true});
+ (function(){const c=$('#fx'),x=c.getContext('2d');let W,H,ps=[];function rs(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;ps=Array.from({length:Math.round(W/26)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,s:.2+Math.random()*.6,p:Math.random()*6.3}))}
+ rs();addEventListener('resize',rs);
+ (function f(t){x.clearRect(0,0,W,H);for(const p of ps){p.y-=p.s;p.x+=Math.sin(t/1500+p.p)*.4;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}x.beginPath();x.fillStyle='rgba(233,226,122,'+(.2+.4*Math.sin(t/700+p.p)**2)+')';x.arc(p.x,p.y,p.r,0,6.3);x.fill()}requestAnimationFrame(f)})(0)})();
+}
+apply();loadPano('sig');
+</script>
+</body>
+</html>
