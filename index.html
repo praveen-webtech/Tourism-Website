@@ -4,239 +4,2621 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lanka Wander – Sri Lanka Travel Planner</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@500;600;700&family=Mulish:wght@300;400;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Serif+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Serif+Sinhala:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 <style>
-:root{--bg:#0F191D;--card:#15232A;--ink:#EAF0F1;--mute:#93A5AB;--leaf:#B5B92F;--sea:#7C9A4E;--gem:#E9E27A;--line:rgba(255,255,255,.09);--land:#1C2F35;--on:#11190A;
---sh:0 1px 2px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.35);--sh2:0 22px 50px rgba(0,0,0,.55);--ease:cubic-bezier(.2,.7,.2,1);--px:max(20px,calc(50vw - 540px));
-color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);scroll-behavior:smooth;overflow-x:clip}
-body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:300 16px/1.7 "Mulish","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:rgba(15,25,29,.9)}
-html::before{content:"";position:fixed;top:0;left:0;width:100%;height:3px;z-index:70;background:var(--leaf);transform-origin:0 50%;transform:scaleX(0);animation:prog linear;animation-timeline:scroll(root)}
-@keyframes prog{to{transform:scaleX(1)}}
-::selection{background:var(--leaf);color:var(--on)}
-:lang(si) body,:lang(ta) body{line-height:1.85}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-h1,h2,h3{margin:0}
-h2{font:600 clamp(1.9rem,3.4vw,2.7rem)/1.2 "Cormorant Garamond","Noto Serif Sinhala","Noto Sans Tamil",serif;letter-spacing:.01em}
-h3{font-weight:700;letter-spacing:.01em}
-header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px var(--px);transition:padding .3s var(--ease),background .3s,box-shadow .3s}
-header.sc{padding-block:10px;background:rgba(15,25,29,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
-.brand{font:400 1.2rem/1 Anton,"Noto Sans Sinhala","Noto Sans Tamil",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff}
-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-nav a{position:relative;color:#fff;text-decoration:none;font-weight:600;font-size:.82rem;letter-spacing:.05em;margin:0 10px;padding:8px 0;opacity:.85;transition:opacity .2s,color .2s}
-nav a::after{content:"";position:absolute;left:0;bottom:2px;height:2px;width:0;background:var(--leaf);transition:width .3s var(--ease)}
-nav a:hover,nav a.act{opacity:1;color:var(--leaf)}nav a:hover::after,nav a.act::after{width:100%}
-nav a[href="login.php"]{border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:5px 16px;margin:0 6px}nav a[href="login.php"]::after{display:none}
-button,input,select,textarea{font:inherit;color:inherit}
-.lang{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;font-weight:700;font-size:.82rem;transition:background .25s,color .25s}
-.lang:hover{background:var(--leaf);color:var(--on);border-color:var(--leaf)}
-select.lang{appearance:none;-webkit-appearance:none;text-align:center}select.lang option{background:#15232A;color:#EAF0F1}
-:focus-visible{outline:3px solid var(--gem);outline-offset:3px}
-.hero{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw);min-height:min(100svh,860px);display:flex;flex-direction:column;text-align:center;color:#fff;background:linear-gradient(135deg,#0b2a2c,#1d3b2e 55%,#3a4a1c)}
-.hero::before{content:"";position:absolute;inset:-4%;z-index:-2;background:url(images/hero.jpg) center/cover;animation:kb 28s ease-in-out infinite alternate}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(6,12,14,.6),rgba(6,12,14,.2) 42%,rgba(10,18,21,.96))}
-@keyframes kb{to{transform:scale(1.12) translate(-1.5%,1%)}}
-.hc{margin:auto 0;padding:130px var(--px) 30px}
-.hero h1{font:400 clamp(3.6rem,13.5vw,10.5rem)/.95 Anton,"Noto Sans Sinhala","Noto Sans Tamil",sans-serif;letter-spacing:.03em;text-transform:uppercase;animation:wipe 1.4s var(--ease) .1s backwards}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}}
-.tag{font-size:clamp(1rem,1.8vw,1.25rem);font-weight:400;max-width:34em;margin:20px auto 0;color:rgba(255,255,255,.92);animation:rise 1s .55s var(--ease) backwards}
-.hc .btn{animation:rise 1s .75s var(--ease) backwards}
-@keyframes rise{from{opacity:0;transform:translateY(28px)}}
-.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:18px var(--px);background:rgba(8,14,16,.62);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.1);animation:rise 1s .95s var(--ease) backwards}
-@media(max-width:760px){.strip{grid-template-columns:1fr 1fr}}
-.fi{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;text-align:left;font-size:.82rem;font-weight:600;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .3s,color .3s}
-.fi:first-child,.fi:hover{border-color:var(--leaf);color:var(--leaf)}
-.ic{flex:none;width:30px;height:30px;border:1.5px solid var(--leaf);border-radius:50%;display:grid;place-items:center}.ic::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--leaf);transition:transform .3s var(--ease)}.fi:hover .ic::after{transform:scale(1.6)}
-.btn{position:relative;overflow:hidden;display:inline-block;margin-top:26px;background:var(--leaf);color:var(--on);border:0;border-radius:99px;padding:12px 34px;font:700 .95rem Mulish,"Noto Sans Sinhala","Noto Sans Tamil",sans-serif;letter-spacing:.03em;text-decoration:none;cursor:pointer;box-shadow:0 10px 26px rgba(181,185,47,.28);transition:transform .25s var(--ease),box-shadow .25s,background .25s}
-.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-120%)}
-.btn:hover{transform:translateY(-3px);background:#C6CA3A;box-shadow:0 16px 32px rgba(181,185,47,.38)}.btn:hover::after{transform:translateX(120%);transition:transform .7s}
-.btn:active{transform:scale(.97)}
-.btn.o{background:none;color:var(--leaf);border:1.5px solid var(--leaf);box-shadow:none;margin-top:0}
-.btn.o:hover{background:var(--leaf);color:var(--on)}
-section{padding:96px 0 10px;border-top:1px solid var(--line)}
-#places{border-top:0}
-section>h2{text-align:center}
-section>h2::after{content:"";display:block;width:70px;height:2px;margin:16px auto 0;background:var(--leaf)}
-.lead{color:var(--mute);max-width:38em;margin:14px auto 34px;text-align:center;font-size:1rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px;box-shadow:var(--sh)}
-.grid{display:grid;gap:24px}@media(min-width:820px){.grid.two{grid-template-columns:1fr 1fr}}
-.dgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.dcard{position:relative;aspect-ratio:3/4;padding:0;overflow:hidden;cursor:pointer;border:0;border-radius:4px;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
-.dcard:hover{transform:perspective(900px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:var(--sh2)}
-.pic{position:relative;overflow:hidden;height:172px}.dcard .pic{position:absolute;inset:0;height:auto}
-.ph{position:absolute;inset:0;transition:transform 1s var(--ease)}.dcard:hover .ph{transform:scale(1.1)}
-.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),transparent 35%,rgba(0,0,0,.55));pointer-events:none}
-.pr{position:absolute;left:12px;top:12px;z-index:2;color:#fff;font-weight:700;font-size:.78rem;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);padding:3px 11px;border-radius:99px}
-.fav{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#c0264b;cursor:pointer;font-size:16px;transition:transform .25s var(--ease)}.fav:hover{transform:scale(1.18)}
-.dcard .cb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:18px 16px;background:linear-gradient(transparent,rgba(5,10,12,.88));transition:background .4s,color .4s}
-.dcard:hover .cb,.dcard:focus-visible .cb{background:rgba(181,185,47,.95);color:var(--on)}
-.cb h3{font-size:1.1rem;margin:0 0 3px}.tg{color:var(--mute);font-size:.88rem}.dcard .tg{color:rgba(255,255,255,.8)}.dcard:hover .tg{color:#2d3510}
-.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--land);border-radius:99px;margin-bottom:22px}
-#seg{display:flex;width:fit-content;margin:0 auto 28px}
-.seg button{border:0;background:none;color:var(--mute);padding:7px 22px;border-radius:99px;font-weight:700;font-size:.9rem;cursor:pointer;transition:background .25s,color .25s}
-.seg button:hover{color:#fff}.seg button.on{background:var(--leaf);color:var(--on)}
-.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px;text-align:center;margin-top:46px}
-.wc{width:86px;height:86px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--leaf);transition:background .35s,color .35s,transform .4s var(--ease)}
-.wc svg{width:36px;height:36px}.wi{padding-bottom:18px}
-.wi.on .wc,.wi:hover .wc{background:var(--leaf);color:var(--on);transform:translateY(-6px)}
-.wi b{display:block;margin-top:18px;font-size:.95rem;transition:color .3s}.wi.on b{color:var(--leaf)}
-.wi p{margin:8px auto 0;max-width:20em;color:var(--mute);font-size:.88rem}
-.split{display:grid;gap:60px;align-items:center;grid-template-columns:1.05fr .95fr}@media(max-width:820px){.split{grid-template-columns:1fr;gap:34px}}
-.collage{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:14px}
-.collage>div{position:relative;overflow:hidden;border-radius:3px;background:var(--land)}
-.collage>div::before{content:"";position:absolute;inset:0;background:var(--img) center/cover;transition:transform 1s var(--ease)}.collage>div:hover::before{transform:scale(1.1)}
-.c1{grid-row:1/4}.c2{grid-row:1/3}.c3{grid-row:3/4}
-.st h2{margin-bottom:22px}.st h2::after{content:"";display:block;width:150px;height:2px;margin-top:16px;background:var(--leaf)}
-.st p{color:var(--mute);line-height:1.95;margin:0}
-.mapframe{border:2px solid var(--leaf);padding:14px;border-radius:3px}
-.mapgrid{display:grid;gap:14px;grid-template-columns:1.7fr 1fr}@media(max-width:820px){.mapgrid{grid-template-columns:1fr}}
-#map{height:460px;border-radius:3px;isolation:isolate}
-#info{margin:0;display:flex;flex-direction:column;justify-content:center;background:rgba(21,35,42,.9)}#info h3{font:600 1.7rem "Cormorant Garamond","Noto Serif Sinhala","Noto Sans Tamil",serif;margin-bottom:6px}
-.chip{display:inline-block;border:1px solid var(--line);background:var(--land);border-radius:99px;padding:2px 12px;margin:3px 5px 3px 0;font-size:.8rem;font-weight:600;color:var(--mute)}
-.mk{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--leaf);box-shadow:0 1px 6px rgba(0,0,0,.6)}
-.mk.on{background:var(--leaf);animation:mping 1.8s infinite}
-@keyframes mping{0%{box-shadow:0 0 0 0 rgba(181,185,47,.85)}100%{box-shadow:0 0 0 18px rgba(181,185,47,0)}}
-.lbl{background:rgba(8,14,16,.78);color:#fff;border:0;box-shadow:none;font-weight:700;font-size:12px;border-radius:4px}.leaflet-tooltip-right.lbl:before{border-right-color:rgba(8,14,16,.78)}
-.leaflet-control-layers,.leaflet-bar a{background:var(--card)!important;color:#fff!important;border-color:var(--line)!important}
-label{display:block;font-weight:600;margin:14px 0 6px;font-size:.9rem}
-input[type=number],input[type=text],input[type=email],input[type=date],textarea,select,.row input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color-scheme:dark;transition:border-color .2s,box-shadow .2s}
-input:focus,textarea:focus,select:focus{outline:0;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(181,185,47,.25)}
-textarea{min-height:96px;resize:vertical}select{width:auto;min-width:200px}input[type=range]{accent-color:var(--leaf);width:220px}
-.checks{display:flex;flex-wrap:wrap;gap:8px}
-.checks label{display:flex;gap:8px;align-items:center;margin:0;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer;transition:all .2s}
-.checks label:hover{border-color:var(--leaf)}.checks label:has(input:checked){background:var(--leaf);border-color:var(--leaf);color:var(--on)}.checks input{accent-color:#11190A}
-.hf{display:flex;gap:24px;flex-wrap:wrap;align-items:end;justify-content:center;margin-bottom:24px}
-.hot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-left:3px solid var(--leaf);transition:transform .3s var(--ease),box-shadow .3s}.hot:hover{transform:translateX(4px);box-shadow:var(--sh2)}
-.hot h3{font-size:1rem}.hot b{color:var(--leaf);white-space:nowrap;font-size:1.05rem}
-.frm{display:grid;gap:4px 20px;margin-bottom:8px}@media(min-width:700px){.frm{grid-template-columns:1fr 1fr}}.frm .full{grid-column:1/-1}
-.stop{position:relative;padding:0 0 4px 24px;margin:0 0 18px;border-left:1px solid var(--line);animation:slide .6s var(--ease) backwards}
-.stop::before{content:"";position:absolute;left:-7px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 4px var(--card)}.stop b{display:block}
-.stop:nth-child(2){animation-delay:.1s}.stop:nth-child(3){animation-delay:.2s}.stop:nth-child(4){animation-delay:.3s}.stop:nth-child(5){animation-delay:.4s}
-@keyframes slide{from{opacity:0;transform:translateX(-22px)}}
-.warn{color:#F2B65B;font-weight:700}.ok{color:var(--leaf);font-weight:700}
-#pano360{height:420px;border-radius:3px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh)}
-.vids{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.vid{aspect-ratio:16/10;border-radius:3px;color:#fff;display:grid;place-items:end start;font-weight:700;font-size:1.05rem;padding:16px 18px;box-shadow:var(--sh);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}.vid:hover{transform:translateY(-6px);box-shadow:var(--sh2)}
-.log{height:250px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;padding:14px;background:var(--bg);border-radius:4px}
-.msg{padding:10px 15px;border-radius:14px 14px 14px 3px;max-width:85%;background:var(--card);border:1px solid var(--line);animation:msg .35s var(--ease) backwards}
-.msg.me{align-self:flex-end;border:0;border-radius:14px 14px 3px 14px;background:var(--leaf);color:var(--on);font-weight:600}
-@keyframes msg{from{opacity:0;transform:translateY(10px) scale(.97)}}
-.row{display:flex;gap:10px}.row input{flex:1;min-width:0}
-.row button{border:0;border-radius:99px;background:var(--leaf);color:var(--on);padding:0 26px;font-weight:700;cursor:pointer;transition:transform .2s var(--ease),background .2s}.row button:hover{transform:translateY(-2px);background:#C6CA3A}
-.modal{position:fixed;inset:0;background:rgba(4,10,12,.72);backdrop-filter:blur(6px);display:none;place-items:center;z-index:60;padding:16px}.modal.on{display:grid;animation:fade .25s}
-@keyframes fade{from{opacity:0}}
-.mb{background:var(--card);border:1px solid var(--line);border-radius:6px;max-width:540px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 40px 90px rgba(0,0,0,.6)}.modal.on .mb{animation:pin .45s var(--ease) both}
-.mb h2::after{display:none}
-@keyframes pin{from{opacity:0;transform:scale(.93) translateY(18px)}}
-footer{margin-top:90px;padding:34px 0 44px;color:var(--mute);font-size:.88rem;text-align:center;border-top:1px solid var(--line)}
-.rv{opacity:0}.rv.in{opacity:1;animation:reveal .9s var(--ease) var(--d,0ms) backwards}
-@keyframes reveal{from{opacity:0;transform:translateY(30px)}}
-::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:rgba(181,185,47,.4);border-radius:99px}::-webkit-scrollbar-track{background:var(--bg)}
-@media(max-width:760px){nav a:not([href="login.php"]){display:none}section{padding-top:64px}#map{height:340px}#pano360{height:300px}.hc{padding-top:110px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1}}
-.hero::before{inset:-16% -4%;translate:0 var(--py,0px)}
-.hc,.strip{position:relative;z-index:1}#fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.b3{position:absolute;left:12px;top:46px;z-index:2;color:var(--on);background:var(--gem);font-weight:700;font-size:.72rem;padding:2px 10px;border-radius:99px;animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(233,226,122,0)}0%{box-shadow:0 0 0 0 rgba(233,226,122,.6)}}
-#p360{border-radius:22px}
-.leaflet-tooltip-left.lbl:before{border-left-color:rgba(8,14,16,.78)}
+/* =====================================================================
+   LANKA WANDER — EDITORIAL LUXURY DESIGN SYSTEM
+   Palette: Deep Ceylon Emerald · Warm Sandstone Ivory · Brushed Brass
+   ===================================================================== */
+:root {
+  --bg: #0B1413;
+  --bg-elev: #101C1A;
+  --card: #13211E;
+  --card-2: #182925;
+  --surface: rgba(244, 239, 230, 0.045);
+  --surface-hover: rgba(244, 239, 230, 0.085);
+
+  --ink: #F4EFE6;
+  --ink-soft: #D6D0C5;
+  --mute: #94A69F;
+  --faint: #687A73;
+
+  --gold: #D4A853;
+  --gold-bright: #E5BF73;
+  --gold-dim: rgba(212, 168, 83, 0.14);
+  --gold-ring: rgba(212, 168, 83, 0.34);
+  --emerald: #2F6B57;
+  --emerald-soft: rgba(47, 107, 87, 0.25);
+  --terra: #C96F4B;
+  --danger: #E07A5F;
+  --on: #101715;
+
+  --line: rgba(244, 239, 230, 0.09);
+  --line-strong: rgba(244, 239, 230, 0.16);
+  --line-gold: rgba(212, 168, 83, 0.32);
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  --sh-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --sh: 0 12px 36px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --sh-lg: 0 28px 64px rgba(0, 0, 0, 0.56);
+
+  --serif: "Cormorant Garamond", "Noto Serif Sinhala", "Noto Sans Tamil", Georgia, serif;
+  --sans: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --maxw: 1200px;
+  --pad-x: clamp(20px, 4.5vw, 48px);
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 88px);
+  overflow-x: clip;
+  background: var(--bg);
+}
+
+/* Subtle top scroll-progress hairline */
+html::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 90;
+  background: linear-gradient(90deg, var(--emerald), var(--gold), var(--gold-bright));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  animation: lw-prog linear;
+  animation-timeline: scroll(root);
+}
+@keyframes lw-prog { to { transform: scaleX(1); } }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(47, 107, 87, 0.22), transparent 65%),
+    radial-gradient(ellipse 65% 40% at 92% 42%, rgba(212, 168, 83, 0.055), transparent 65%),
+    var(--bg);
+  color: var(--ink);
+  font: 400 15.5px/1.68 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Fine grain texture overlay for editorial depth */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--gold); color: var(--on); }
+:lang(si) body, :lang(ta) body { line-height: 1.85; }
+:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+
+.container {
+  width: min(100%, var(--maxw));
+  margin: 0 auto;
+  padding-inline: var(--pad-x);
+}
+
+/* =====================================================================
+   HEADER & NAVIGATION
+   ===================================================================== */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--pad-x) 18px;
+  transition: padding 0.38s var(--ease), background 0.38s var(--ease), border-color 0.38s var(--ease), box-shadow 0.38s var(--ease);
+  border-bottom: 1px solid transparent;
+  background: transparent;
+}
+.site-header.sc {
+  padding-block: calc(env(safe-area-inset-top, 0px) + 11px) 11px;
+  background: rgba(11, 20, 19, 0.86);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom-color: var(--line);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+}
+
+.header-inner {
+  width: min(100%, var(--maxw));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--ink);
+  flex: none;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-gold);
+  background: rgba(212, 168, 83, 0.1);
+  display: grid;
+  place-items: center;
+  color: var(--gold-bright);
+  transition: transform 0.5s var(--ease), background 0.3s;
+}
+.brand:hover .brand-mark { transform: rotate(20deg) scale(1.04); background: rgba(212, 168, 83, 0.18); }
+.brand-mark svg { width: 18px; height: 18px; }
+.brand-text {
+  font-family: var(--serif);
+  font-size: 1.42rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.nav-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.site-nav a {
+  position: relative;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(244, 239, 230, 0.78);
+  padding: 8px 13px;
+  border-radius: var(--r-pill);
+  transition: color 0.25s, background 0.25s;
+}
+.site-nav a:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.site-nav a.act {
+  color: var(--gold-bright);
+  background: rgba(212, 168, 83, 0.1);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+.lang-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.lang-box svg {
+  position: absolute;
+  left: 11px;
+  width: 14px;
+  height: 14px;
+  color: var(--gold-bright);
+  pointer-events: none;
+}
+.lang-box::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--ink-soft);
+  border-bottom: 1.5px solid var(--ink-soft);
+  transform: rotate(45deg) translateY(-2px);
+  pointer-events: none;
+}
+select.lang {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--line-strong);
+  background: rgba(19, 33, 30, 0.72);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  border-radius: var(--r-pill);
+  padding: 7px 28px 7px 31px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.25s, background 0.25s;
+}
+select.lang:hover { border-color: var(--line-gold); background: rgba(24, 41, 37, 0.92); }
+select.lang option { background: #13211E; color: var(--ink); }
+
+.nav-toggle {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(19, 33, 30, 0.72);
+  color: var(--ink);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s;
+}
+.nav-toggle:hover { border-color: var(--line-gold); }
+.nav-toggle svg { width: 18px; height: 18px; }
+
+/* Mobile drawer */
+.mobile-menu {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(6, 12, 11, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.mobile-menu.open { display: block; opacity: 1; }
+.mobile-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(320px, 84vw);
+  height: 100%;
+  background: var(--bg-elev);
+  border-left: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateX(100%);
+  transition: transform 0.38s var(--ease);
+}
+.mobile-menu.open .mobile-drawer { transform: translateX(0); }
+.mobile-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.mobile-drawer a {
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: background 0.2s, color 0.2s;
+}
+.mobile-drawer a:hover, .mobile-drawer a.act {
+  background: var(--gold-dim);
+  color: var(--gold-bright);
+}
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.icon-btn:hover { background: var(--surface-hover); border-color: var(--line-gold); }
+.icon-btn svg { width: 17px; height: 17px; }
+
+/* =====================================================================
+   HERO SECTION
+   ===================================================================== */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  min-height: max(100svh, 680px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 80% 70% at 72% 32%, rgba(212, 168, 83, 0.20), transparent 58%),
+    radial-gradient(ellipse 90% 80% at 22% 75%, rgba(47, 107, 87, 0.48), transparent 62%),
+    linear-gradient(155deg, #071211 0%, #102A24 44%, #1A3327 72%, #2B2A1A 100%);
+}
+.hero-bg {
+  position: absolute;
+  inset: -6%;
+  z-index: -2;
+  background: url(images/hero.jpg) center/cover no-repeat;
+  animation: lw-kb 28s ease-in-out infinite alternate;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+@keyframes lw-kb {
+  0% { scale: 1.0; }
+  100% { scale: 1.09; translate: -1.2% 0.8%; }
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: none;
+}
+
+/* Decorative subtle topographical rings if hero photo is missing */
+.hero-topo {
+  display: none;
+  position: absolute;
+  right: -10%;
+  top: 10%;
+  width: min(680px, 60vw);
+  height: min(680px, 60vw);
+  z-index: -1;
+  opacity: 0.14;
+  pointer-events: none;
+  color: var(--gold-bright);
+}
+
+.hero-inner {
+  width: min(100%, var(--maxw));
+  margin: auto auto 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 128px) var(--pad-x) 48px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 18px;
+}
+.eyebrow::before, .eyebrow::after {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.65;
+}
+.eyebrow.left { justify-content: flex-start; }
+.eyebrow.left::after { display: none; }
+
+.hero-kicker {
+  padding: 7px 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(212, 168, 83, 0.34);
+  background: rgba(11, 20, 19, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 24px;
+  animation: lw-rise 0.9s var(--ease) 0.1s backwards;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(3.6rem, 11vw, 8.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.36);
+  max-width: 14ch;
+  animation: lw-rise 1.05s var(--ease) 0.22s backwards;
+}
+
+.hero .tag {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.22rem, 2.3vw, 1.62rem);
+  line-height: 1.45;
+  color: rgba(244, 239, 230, 0.88);
+  max-width: 34em;
+  margin: 22px auto 0;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+  animation: lw-rise 1s var(--ease) 0.38s backwards;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 34px;
+  animation: lw-rise 1s var(--ease) 0.52s backwards;
+}
+
+/* Bottom Hero Feature Strip */
+.hero-strip-wrap {
+  width: min(100%, var(--maxw));
+  margin: 34px auto 0;
+  padding: 0 var(--pad-x) 28px;
+  animation: lw-rise 1s var(--ease) 0.66s backwards;
+}
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(14, 25, 23, 0.62);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--sh);
+}
+.fi {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-right: 1px solid var(--line);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.fi:last-child { border-right: 0; }
+.fi:hover { background: rgba(212, 168, 83, 0.08); color: var(--ink); }
+.fi-ic {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gold-dim);
+  border: 1px solid rgba(212, 168, 83, 0.24);
+  display: grid;
+  place-items: center;
+  color: var(--gold-bright);
+  transition: transform 0.3s var(--ease), background 0.3s;
+}
+.fi:hover .fi-ic { transform: translateY(-2px); background: rgba(212, 168, 83, 0.22); }
+.fi-ic svg { width: 17px; height: 17px; }
+.fi-meta { display: flex; flex-direction: column; text-align: left; }
+.fi-num { font-size: 0.66rem; letter-spacing: 0.14em; color: var(--gold); opacity: 0.85; font-weight: 600; margin-bottom: 1px; }
+
+@keyframes lw-rise {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+/* =====================================================================
+   BUTTONS
+   ===================================================================== */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  padding: 13px 28px;
+  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 100%);
+  color: var(--on);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), filter 0.28s var(--ease), background 0.28s var(--ease);
+}
+.btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+}
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn svg { width: 16px; height: 16px; transition: transform 0.28s var(--ease); }
+.btn:hover .arrow-move { transform: translateX(3px); }
+
+.btn.glass {
+  background: rgba(19, 33, 30, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  border-color: rgba(244, 239, 230, 0.26);
+  box-shadow: none;
+}
+.btn.glass:hover {
+  background: rgba(244, 239, 230, 0.12);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.btn.o {
+  background: transparent;
+  color: var(--gold-bright);
+  border-color: var(--line-gold);
+  box-shadow: none;
+}
+.btn.o:hover {
+  background: var(--gold-dim);
+  border-color: var(--gold-bright);
+}
+.btn.sm { padding: 9px 18px; font-size: 0.82rem; }
+
+/* =====================================================================
+   SECTIONS & TYPOGRAPHY
+   ===================================================================== */
+section {
+  position: relative;
+  padding: clamp(72px, 8.5vw, 118px) 0;
+}
+section.tinted {
+  background: linear-gradient(180deg, rgba(16, 28, 26, 0.0) 0%, rgba(16, 28, 26, 0.72) 15%, rgba(16, 28, 26, 0.72) 85%, rgba(16, 28, 26, 0.0) 100%);
+  border-block: 1px solid var(--line);
+}
+
+.sec-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto clamp(34px, 4.5vw, 52px);
+}
+.sec-head.left {
+  text-align: left;
+  margin: 0 0 28px;
+}
+.sec-head h2, .st h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.15rem, 4.2vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.lead {
+  color: var(--mute);
+  font-size: 1rem;
+  line-height: 1.72;
+  margin: 14px auto 0;
+  max-width: 52ch;
+}
+.sec-head.left .lead { margin-inline: 0; }
+
+.card {
+  background: linear-gradient(180deg, rgba(24, 41, 37, 0.62) 0%, rgba(18, 31, 28, 0.82) 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: clamp(22px, 3vw, 32px);
+  box-shadow: var(--sh);
+}
+
+.grid { display: grid; gap: 24px; }
+@media (min-width: 860px) {
+  .grid.two { grid-template-columns: 1fr 1fr; }
+  .grid.planner-grid { grid-template-columns: 0.92fr 1.08fr; align-items: start; }
+  .grid.visitor-grid { grid-template-columns: 0.78fr 1.22fr; align-items: start; }
+}
+
+/* =====================================================================
+   DESTINATIONS FILTER & GALLERY CARDS
+   ===================================================================== */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 34px;
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px;
+  background: rgba(18, 31, 28, 0.82);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-sm);
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.seg button:hover { color: var(--ink); background: var(--surface); }
+.seg button.on {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: var(--on);
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+}
+.seg button.fav-btn { display: inline-flex; align-items: center; gap: 6px; }
+.fav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(244, 239, 230, 0.12);
+  color: inherit;
+}
+.seg button.on .fav-count { background: rgba(16, 23, 21, 0.2); }
+
+.dgrid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+}
+.dest-grid {
+  grid-template-columns: repeat(5, 1fr);
+}
+@media (max-width: 1120px) { .dest-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 720px) { .dest-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+@media (max-width: 460px) { .dest-grid { grid-template-columns: 1fr; } }
+
+.dcard {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  box-shadow: var(--sh-sm);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.4s var(--ease);
+}
+.dcard:hover, .dcard:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--line-gold);
+  box-shadow: var(--sh-lg);
+}
+.dcard .pic {
+  position: absolute;
+  inset: 0;
+}
+.ph {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s var(--ease);
+}
+.dcard:hover .ph { transform: scale(1.08); }
+
+/* Subtle emblem watermark on fallback gradients */
+.ph-emoji {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.8rem;
+  opacity: 0.22;
+  filter: saturate(0.75);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dcard .pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(6, 12, 11, 0.34) 0%, transparent 28%, rgba(6, 12, 11, 0.14) 50%, rgba(6, 12, 11, 0.88) 92%, rgba(6, 12, 11, 0.94) 100%);
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.dcard-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.badges-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.pr {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  background: rgba(11, 20, 19, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+}
+.b3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gold-bright);
+  background: rgba(11, 20, 19, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 168, 83, 0.42);
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+}
+.b3::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  animation: lw-dot 2.2s ease-in-out infinite;
+}
+@keyframes lw-dot { 50% { opacity: 0.35; } }
+
+.fav {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(11, 20, 19, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(244, 239, 230, 0.85);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease), background 0.25s, color 0.25s, border-color 0.25s;
+}
+.fav:hover { transform: scale(1.12); background: rgba(11, 20, 19, 0.86); border-color: var(--terra); }
+.fav.saved { color: #EE6C6C; background: rgba(20, 12, 12, 0.78); border-color: rgba(238, 108, 108, 0.45); }
+.fav svg { width: 15px; height: 15px; }
+
+.dcard .cb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 18px 16px 16px;
+  transition: transform 0.4s var(--ease);
+}
+.dcard:hover .cb { transform: translateY(-4px); }
+.cb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.cb-tag {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+.cb h3 {
+  font-family: var(--serif);
+  font-size: 1.48rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 0 0 5px;
+}
+.cb .tg {
+  color: rgba(244, 239, 230, 0.76);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.dcard:hover .cb-foot, .dcard:focus-visible .cb-foot { opacity: 1; transform: translateY(0); }
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 56px 24px;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  color: var(--mute);
+}
+
+/* =====================================================================
+   WHY CHOOSE US — ARCHITECTURAL PILLARS
+   ===================================================================== */
+.why {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+@media (max-width: 820px) { .why { grid-template-columns: 1fr; } }
+
+.wi {
+  position: relative;
+  padding: 34px 28px 30px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, rgba(24, 41, 37, 0.38) 0%, rgba(16, 28, 26, 0.56) 100%);
+  border: 1px solid var(--line);
+  transition: transform 0.4s var(--ease), border-color 0.4s var(--ease), background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.wi::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  opacity: 0.25;
+  transition: opacity 0.4s;
+}
+.wi:hover, .wi.on {
+  transform: translateY(-4px);
+  border-color: var(--line-gold);
+  background: linear-gradient(180deg, rgba(24, 41, 37, 0.72) 0%, rgba(16, 28, 26, 0.85) 100%);
+  box-shadow: var(--sh);
+}
+.wi:hover::before, .wi.on::before { opacity: 0.9; }
+
+.wi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.wc {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--gold-dim);
+  border: 1px solid rgba(212, 168, 83, 0.25);
+  color: var(--gold-bright);
+  transition: background 0.35s, color 0.35s, transform 0.35s var(--ease);
+}
+.wi:hover .wc, .wi.on .wc {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: var(--on);
+  transform: scale(1.05);
+}
+.wc svg { width: 24px; height: 24px; }
+.wi-idx {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: rgba(244, 239, 230, 0.16);
+  line-height: 1;
+}
+.wi b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.wi p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* =====================================================================
+   EDITORIAL SPLIT STORY
+   ===================================================================== */
+.split {
+  display: grid;
+  gap: clamp(36px, 5vw, 72px);
+  align-items: center;
+  grid-template-columns: 1.06fr 0.94fr;
+}
+@media (max-width: 880px) { .split { grid-template-columns: 1fr; } }
+
+.collage-wrap { position: relative; }
+.collage {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  grid-auto-rows: 158px;
+  gap: 14px;
+}
+.collage > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(212, 168, 83, 0.22), transparent 60%),
+    linear-gradient(145deg, #16302B, #0D1D1A);
+  box-shadow: var(--sh);
+}
+.collage > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--img) center/cover no-repeat;
+  transition: transform 1s var(--ease);
+}
+.collage > div:hover::before { transform: scale(1.07); }
+.collage > div::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(11, 20, 19, 0.65);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.c1 { grid-row: 1 / 4; }
+.c2 { grid-row: 1 / 3; }
+.c3 { grid-row: 3 / 4; }
+
+.floating-stat {
+  position: absolute;
+  bottom: -18px;
+  right: 18px;
+  padding: 14px 20px;
+  border-radius: var(--r-md);
+  background: rgba(15, 28, 25, 0.92);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line-gold);
+  box-shadow: var(--sh-lg);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.floating-stat strong {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  line-height: 1;
+}
+.floating-stat span {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  line-height: 1.3;
+  max-width: 11ch;
+}
+
+.st p {
+  color: var(--mute);
+  font-size: 1.02rem;
+  line-height: 1.82;
+  margin: 20px 0 28px;
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 30px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.stat-item strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.05;
+}
+.stat-item span {
+  font-size: 0.76rem;
+  color: var(--mute);
+}
+
+/* =====================================================================
+   INTERACTIVE MAP
+   ===================================================================== */
+.mapframe {
+  background: linear-gradient(180deg, rgba(24, 41, 37, 0.65), rgba(14, 25, 23, 0.92));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xl);
+  padding: 12px;
+  box-shadow: var(--sh-lg);
+}
+.mapgrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1.65fr 1fr;
+}
+@media (max-width: 860px) { .mapgrid { grid-template-columns: 1fr; } }
+
+#map {
+  height: 490px;
+  border-radius: var(--r-lg);
+  isolation: isolate;
+  background: #0d1917;
+  border: 1px solid var(--line);
+}
+#info {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  background: rgba(14, 25, 23, 0.92);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.info-hero {
+  position: relative;
+  height: 188px;
+  flex: none;
+  background-size: cover;
+  background-position: center;
+}
+.info-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 20, 19, 0.15) 0%, rgba(14, 25, 23, 0.96) 100%);
+}
+.info-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(11, 20, 19, 0.68);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line-gold);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+.info-body {
+  padding: 6px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.info-body h3 {
+  font-family: var(--serif);
+  font-size: 2.05rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.info-desc {
+  color: var(--mute);
+  font-size: 0.93rem;
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+.info-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.info-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  padding: 4px 12px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.chip.gold {
+  border-color: rgba(212, 168, 83, 0.35);
+  background: var(--gold-dim);
+  color: var(--gold-bright);
+}
+
+/* Custom Leaflet markers & controls */
+.mk {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--emerald);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  transition: transform 0.25s var(--ease);
+}
+.mk:hover { transform: scale(1.25); }
+.mk.on {
+  background: var(--gold-bright);
+  border-color: var(--bg);
+  transform: scale(1.2);
+  animation: lw-ping 2s ease-out infinite;
+}
+@keyframes lw-ping {
+  0% { box-shadow: 0 0 0 0 rgba(212, 168, 83, 0.8); }
+  100% { box-shadow: 0 0 0 18px rgba(212, 168, 83, 0); }
+}
+.lbl {
+  background: rgba(11, 20, 19, 0.86) !important;
+  color: var(--ink) !important;
+  border: 1px solid rgba(244, 239, 230, 0.14) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+  font-family: var(--sans) !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+}
+.leaflet-tooltip-right.lbl::before { border-right-color: rgba(11, 20, 19, 0.86) !important; }
+.leaflet-tooltip-left.lbl::before { border-left-color: rgba(11, 20, 19, 0.86) !important; }
+.leaflet-control-layers, .leaflet-bar a {
+  background: rgba(15, 28, 25, 0.92) !important;
+  color: var(--ink) !important;
+  border-color: var(--line-strong) !important;
+  backdrop-filter: blur(8px);
+}
+.leaflet-control-layers-expanded { padding: 10px 14px !important; border-radius: 10px !important; }
+.leaflet-bar { border-radius: 10px !important; overflow: hidden; }
+.leaflet-bar a:hover { background: var(--card-2) !important; color: var(--gold-bright) !important; }
+
+/* =====================================================================
+   HOTELS & STAYS
+   ===================================================================== */
+.hf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 20px;
+  padding: 18px 26px;
+  margin: 0 auto 30px;
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(18, 31, 28, 0.78);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-sm);
+}
+.hf-field { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
+.hf label { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.range-wrap { display: flex; align-items: center; gap: 12px; height: 44px; }
+.price-pill {
+  min-width: 60px;
+  text-align: center;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--gold-dim);
+  border: 1px solid rgba(212, 168, 83, 0.3);
+  color: var(--gold-bright);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.hgrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+}
+.hot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, rgba(24, 41, 37, 0.52), rgba(16, 28, 26, 0.78));
+  border: 1px solid var(--line);
+  cursor: pointer;
+  box-shadow: var(--sh-sm);
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.hot:hover {
+  transform: translateY(-4px);
+  border-color: var(--line-gold);
+  box-shadow: var(--sh);
+}
+.hot-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hot-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+.hot h3 {
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.18;
+}
+.rating-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--gold-dim);
+  border: 1px solid rgba(212, 168, 83, 0.25);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+.hot-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.hot-price strong {
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.hot-price span { font-size: 0.75rem; color: var(--mute); margin-left: 3px; }
+.hot-cta { font-size: 0.75rem; font-weight: 600; color: var(--gold-bright); opacity: 0.85; }
+
+/* =====================================================================
+   FORMS & INPUTS
+   ===================================================================== */
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  margin: 16px 0 7px;
+}
+.field-group:first-child label, .frm > div:first-child label { margin-top: 0; }
+input[type=number], input[type=text], input[type=email], input[type=date], textarea, select {
+  width: 100%;
+  padding: 11px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: rgba(11, 20, 19, 0.72);
+  color: var(--ink);
+  color-scheme: dark;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 0;
+  border-color: var(--gold);
+  background: rgba(11, 20, 19, 0.94);
+  box-shadow: 0 0 0 3px var(--gold-ring);
+}
+textarea { min-height: 104px; resize: vertical; }
+select { cursor: pointer; }
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 190px;
+  height: 4px;
+  background: rgba(244, 239, 230, 0.16);
+  border-radius: 99px;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  border: 3px solid var(--bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type=range]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  border: 3px solid var(--bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.checks label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-weight: 500;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  padding: 8px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.22s var(--ease);
+}
+.checks label:hover { border-color: var(--gold); color: var(--ink); }
+.checks label:has(input:checked) {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  border-color: var(--gold);
+  color: var(--on);
+  font-weight: 600;
+}
+.checks input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1.5px solid currentColor;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.checks input:checked::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--on);
+}
+
+/* =====================================================================
+   TRIP PLANNER
+   ===================================================================== */
+.planner-inputs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 520px) { .planner-inputs-row { grid-template-columns: 1fr; } }
+.planner-card .btn { width: 100%; margin-top: 26px; }
+
+#out {
+  min-height: 310px;
+  display: flex;
+  flex-direction: column;
+}
+.out-empty {
+  margin: auto;
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--mute);
+}
+.out-empty svg { width: 42px; height: 42px; color: var(--gold); opacity: 0.65; margin-bottom: 12px; }
+.plan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.plan-header h3 { font-family: var(--serif); font-size: 1.65rem; font-weight: 600; }
+.plan-timeline { display: flex; flex-direction: column; }
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 14px;
+  padding-bottom: 20px;
+  animation: lw-slide 0.5s var(--ease) backwards;
+}
+.stop:last-child { padding-bottom: 4px; }
+.stop::before {
+  content: "";
+  position: absolute;
+  left: 25px;
+  top: 38px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--line-gold), var(--line));
+}
+.stop:last-child::before { display: none; }
+.stop-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--line-gold);
+  box-shadow: var(--sh-sm);
+  position: relative;
+  z-index: 1;
+}
+.stop-body {
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color 0.25s, background 0.25s;
+}
+.stop-body:hover { border-color: var(--line-gold); background: var(--surface-hover); }
+.stop-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 3px;
+}
+.stop-body b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.stop-desc { font-size: 0.85rem; color: var(--mute); line-height: 1.5; }
+
+.stop:nth-child(2) { animation-delay: 0.08s; }
+.stop:nth-child(3) { animation-delay: 0.16s; }
+.stop:nth-child(4) { animation-delay: 0.24s; }
+.stop:nth-child(5) { animation-delay: 0.32s; }
+@keyframes lw-slide { from { opacity: 0; transform: translateX(-14px); } }
+
+.plan-summary {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  background: rgba(11, 20, 19, 0.72);
+  border: 1px solid var(--line-strong);
+}
+.sum-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sum-row span { font-size: 0.84rem; color: var(--mute); }
+.sum-row strong { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; color: var(--gold-bright); }
+.meter {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(244, 239, 230, 0.1);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--emerald), var(--gold-bright));
+  transition: width 0.6s var(--ease);
+}
+.meter-fill.over { background: linear-gradient(90deg, var(--terra), var(--danger)); }
+.warn { color: #F2A872; font-weight: 600; font-size: 0.86rem; margin: 10px 0 0; }
+.ok { color: #7ED4B2; font-weight: 600; font-size: 0.88rem; }
+
+/* =====================================================================
+   VISITOR DETAILS
+   ===================================================================== */
+.visitor-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(24px, 3vw, 34px);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(circle at top right, rgba(212, 168, 83, 0.16), transparent 60%),
+    linear-gradient(160deg, rgba(24, 48, 41, 0.82), rgba(13, 25, 22, 0.94));
+  border: 1px solid var(--line-gold);
+}
+.visitor-aside h3 {
+  font-family: var(--serif);
+  font-size: 1.85rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.visitor-aside p { margin: 0; color: var(--mute); font-size: 0.92rem; line-height: 1.7; }
+.perks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.perk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.perk-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gold-dim);
+  border: 1px solid rgba(212, 168, 83, 0.35);
+  color: var(--gold-bright);
+  display: grid;
+  place-items: center;
+}
+.perk-dot svg { width: 13px; height: 13px; }
+
+.frm {
+  display: grid;
+  gap: 4px 18px;
+}
+@media (min-width: 640px) {
+  .frm { grid-template-columns: 1fr 1fr; }
+  .frm .full { grid-column: 1 / -1; }
+}
+.frm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+/* =====================================================================
+   360° VIRTUAL TOUR & HIGHLIGHTS
+   ===================================================================== */
+.pano-frame {
+  padding: 12px;
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg, rgba(24, 41, 37, 0.65), rgba(14, 25, 23, 0.92));
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--sh-lg);
+}
+#pano360 {
+  height: 440px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0c1715;
+}
+.pano-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.pano-bar::-webkit-scrollbar { display: none; }
+#p360 {
+  border-radius: var(--r-pill);
+  flex-wrap: nowrap;
+}
+
+.vids {
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 900px) { .vids { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .vids { grid-template-columns: 1fr; } }
+
+.vid {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px;
+  box-shadow: var(--sh-sm);
+  transition: transform 0.4s var(--ease), border-color 0.35s, box-shadow 0.4s var(--ease);
+}
+.vid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--vbg) center/cover no-repeat;
+  transition: transform 0.8s var(--ease);
+  z-index: 0;
+}
+.vid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 11, 0.14) 0%, rgba(6, 12, 11, 0.82) 100%);
+  z-index: 1;
+}
+.vid:hover { transform: translateY(-5px); border-color: var(--line-gold); box-shadow: var(--sh-lg); }
+.vid:hover::before { transform: scale(1.08); }
+.vid-play {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(11, 20, 19, 0.62);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 168, 83, 0.42);
+  display: grid;
+  place-items: center;
+  color: var(--gold-bright);
+  transition: transform 0.3s var(--ease), background 0.3s;
+}
+.vid:hover .vid-play { transform: scale(1.1); background: var(--gold); color: var(--on); }
+.vid-play svg { width: 14px; height: 14px; }
+.vid-label {
+  position: relative;
+  z-index: 2;
+}
+.vid-label span {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 2px;
+}
+.vid-label strong {
+  font-family: var(--serif);
+  font-size: 1.42rem;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   CONCIERGE CHAT
+   ===================================================================== */
+.chat-shell {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(11, 20, 19, 0.55);
+}
+.chat-persona { display: flex; align-items: center; gap: 12px; }
+.chat-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: var(--on);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.chat-avatar svg { width: 19px; height: 19px; }
+.chat-persona b { display: block; font-size: 0.92rem; line-height: 1.2; }
+.chat-persona small { color: var(--mute); font-size: 0.74rem; display: inline-flex; align-items: center; gap: 6px; }
+.chat-persona small::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5EC79D;
+}
+
+.log {
+  height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px;
+  background: rgba(9, 17, 16, 0.65);
+}
+.msg {
+  padding: 12px 16px;
+  border-radius: 16px 16px 16px 4px;
+  max-width: 82%;
+  background: rgba(24, 41, 37, 0.9);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  animation: lw-msg 0.35s var(--ease) backwards;
+}
+.msg.me {
+  align-self: flex-end;
+  border: 0;
+  border-radius: 16px 16px 4px 16px;
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: var(--on);
+  font-weight: 600;
+}
+@keyframes lw-msg { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+.chat-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 12px 24px 0;
+  background: rgba(11, 20, 19, 0.55);
+  border-top: 1px solid var(--line);
+}
+.prompt-chip {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  padding: 5px 13px;
+  border-radius: var(--r-pill);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.prompt-chip:hover { border-color: var(--gold); color: var(--gold-bright); background: var(--gold-dim); }
+
+.row {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px 20px;
+  background: rgba(11, 20, 19, 0.55);
+}
+.row input {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--r-pill);
+  padding: 12px 20px;
+}
+.row button {
+  border: 0;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: var(--on);
+  padding: 0 24px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.25s var(--ease), filter 0.25s;
+}
+.row button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.row button svg { width: 15px; height: 15px; }
+
+/* =====================================================================
+   MODAL
+   ===================================================================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 9, 8, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: none;
+  place-items: center;
+  z-index: 80;
+  padding: 18px;
+}
+.modal.on { display: grid; animation: lw-fade 0.24s ease; }
+@keyframes lw-fade { from { opacity: 0; } }
+
+.mb {
+  position: relative;
+  background: linear-gradient(180deg, #162623 0%, #101C1A 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xl);
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+}
+.modal.on .mb { animation: lw-pin 0.42s var(--ease) both; }
+@keyframes lw-pin { from { opacity: 0; transform: scale(0.94) translateY(18px); } }
+
+.m-hero {
+  position: relative;
+  height: 220px;
+  background-size: cover;
+  background-position: center;
+}
+.m-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 11, 0.25) 0%, rgba(22, 38, 35, 0.98) 100%);
+}
+.m-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(11, 20, 19, 0.65);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.25s, background 0.25s;
+}
+.m-close:hover { background: rgba(11, 20, 19, 0.92); transform: rotate(90deg); }
+.m-title-wrap {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 14px;
+  z-index: 2;
+}
+.m-title-wrap h2 {
+  font-family: var(--serif);
+  font-size: 2.35rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink);
+}
+.m-body { padding: 14px 26px 26px; }
+.m-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.m-desc { color: var(--ink-soft); font-size: 0.97rem; line-height: 1.7; margin: 0 0 22px; }
+.m-stay-title {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 10px;
+}
+.m-stay-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+.m-stay-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.m-stay-item b { color: var(--gold-bright); white-space: nowrap; }
+.m-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* =====================================================================
+   FOOTER
+   ===================================================================== */
+.site-footer {
+  margin-top: 40px;
+  padding: 56px 0 42px;
+  border-top: 1px solid var(--line);
+  background: rgba(8, 15, 14, 0.85);
+}
+.footer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.footer-brand p {
+  color: var(--mute);
+  font-size: 0.86rem;
+  max-width: 44ch;
+  margin: 12px 0 0;
+  line-height: 1.65;
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.footer-links a {
+  text-decoration: none;
+  font-size: 0.84rem;
+  color: var(--mute);
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--gold-bright); }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 22px;
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+.footer-bottom a {
+  text-decoration: none;
+  color: var(--mute);
+  transition: color 0.2s;
+}
+.footer-bottom a:hover { color: var(--gold-bright); }
+
+/* =====================================================================
+   SCROLL REVEAL & SCROLLBAR
+   ===================================================================== */
+.rv { opacity: 0; }
+.rv.in { opacity: 1; animation: lw-reveal 0.85s var(--ease) var(--d, 0ms) backwards; }
+@keyframes lw-reveal { from { opacity: 0; transform: translateY(24px); } }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: rgba(212, 168, 83, 0.3); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(212, 168, 83, 0.5); }
+::-webkit-scrollbar-track { background: var(--bg); }
+
+/* =====================================================================
+   RESPONSIVE BREAKPOINTS
+   ===================================================================== */
+@media (max-width: 960px) {
+  .hero-strip { grid-template-columns: repeat(2, 1fr); }
+  .fi:nth-child(2) { border-right: 0; }
+  .fi:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 860px) {
+  .site-nav { display: none; }
+  .nav-toggle { display: inline-flex; }
+  #map { height: 340px; }
+  #pano360 { height: 320px; }
+  .floating-stat { position: static; margin-top: 14px; width: fit-content; }
+}
+@media (max-width: 560px) {
+  .hero-strip { grid-template-columns: 1fr; }
+  .fi { border-right: 0 !important; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .fi:last-child { border-bottom: 0; }
+  .hero-inner { padding-top: calc(env(safe-area-inset-top, 0px) + 112px); padding-bottom: 26px; }
+  .hero-actions { flex-direction: column; width: 100%; max-width: 300px; }
+  .hero-actions .btn { width: 100%; }
+  .stat-row { gap: 8px; }
+  .stat-item strong { font-size: 1.55rem; }
+  .row { flex-direction: column; }
+  .row button { padding: 12px 20px; justify-content: center; }
+  .hf { width: 100%; }
+  .hf-field { width: 100%; min-width: 0; }
+  input[type=range] { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .rv { opacity: 1; }
+}
+
+/* Text readability on the original hero photo */
+.hero h1, .hero .tag { text-shadow: 0 2px 4px rgba(0,0,0,.85), 0 0 24px rgba(0,0,0,.65); }
+.site-header:not(.sc) { text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+
+/* Hide the hero title; the photo already has the SRI LANKA lettering */
+.hero h1 { visibility: hidden; }
+/* ===== Hero motion graphics ===== */
+.hero-motion { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bird, .petal { position: absolute; display: block; }
+.bird { left: -60px; animation: lw-fly linear infinite; }
+.bird svg { display: block; width: 100%; fill: #14201e; animation: lw-flap .7s ease-in-out infinite alternate; }
+@keyframes lw-fly { 0% { translate: 0 0; } 50% { translate: 55vw -28px; } 100% { translate: calc(100vw + 120px) 6px; } }
+@keyframes lw-flap { from { transform: scaleY(1); } to { transform: scaleY(.35); } }
+.petal { top: -20px; aspect-ratio: 2 / 3; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #fbd3e8, #d6569c); animation: lw-fall linear infinite; }
+@keyframes lw-fall {
+  0% { translate: 0 0; rotate: 0deg; opacity: 0; }
+  10%, 85% { opacity: .85; }
+  50% { translate: 40px 50svh; }
+  100% { translate: -20px 105svh; rotate: 420deg; opacity: 0; }
+}
+.hero-kicker { position: relative; overflow: hidden; }
+.hero-kicker::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255,230,170,.4) 50%, transparent 60%); translate: -100% 0; animation: lw-glint 5s ease-in-out infinite; }
+@keyframes lw-glint { 55%, 100% { translate: 100% 0; } }
+.hero-strip .fi { animation: lw-rise .8s var(--ease) backwards; }
+.hero-strip .fi:nth-child(2) { animation-delay: .15s; }
+.hero-strip .fi:nth-child(3) { animation-delay: .3s; }
+.hero-strip .fi:nth-child(4) { animation-delay: .45s; }
+.fi-ic { animation: lw-float 3.2s ease-in-out infinite alternate; }
+@keyframes lw-float { from { translate: 0 2px; } to { translate: 0 -3px; } }
+@media (max-width: 640px) { .petal:nth-of-type(even) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-motion, .hero-kicker::after { display: none; } }
+/* Live-action video; the photo stays until the video plays */
+.hero-video { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s; }
+.hero-video.on { opacity: 1; }
+
+/* Section background decoration */
+section { position: relative; isolation: isolate; }
+section::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .16; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='26' viewBox='0 0 48 26' fill='none' stroke='%23D4A853' stroke-width='1.2'%3E%3Cpath d='M0 1h48M2 1q4 17 22 23q18-6 22-23M12 1q2 11 12 16q10-5 12-16'/%3E%3C/svg%3E") left top / 48px 26px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200' fill='none' stroke='%23D4A853' stroke-width='1.2'%3E%3Cpath d='M170 200a30 30 0 0 1 60 0'/%3E%3Cpath d='M138 200a62 62 0 0 1 124 0'/%3E%3Cpath d='M130 200a70 70 0 0 1 140 0'/%3E%3Cpath d='M96 200a104 104 0 0 1 208 0'/%3E%3Cpath d='M88 200a112 112 0 0 1 224 0'/%3E%3Cpath d='M50 200a150 150 0 0 1 300 0'/%3E%3Cpath d='M42 200a158 158 0 0 1 316 0'/%3E%3Cpath d='M10 200a190 190 0 0 1 380 0'/%3E%3Cpath transform='rotate%28-77.14285714285714 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-51.42857142857143 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-25.714285714285708 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2825.714285714285708 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2851.428571428571416 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2877.14285714285714 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-84.70588235294117 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-74.11764705882354 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-63.529411764705884 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-52.94117647058823 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-42.35294117647059 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-31.764705882352942 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-21.17647058823529 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-10.588235294117652 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2810.588235294117652 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2821.17647058823529 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2831.764705882352942 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2842.35294117647058 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2852.94117647058823 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2863.529411764705884 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2874.11764705882354 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2884.70588235294119 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-85.26315789473685 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-75.78947368421052 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-66.3157894736842 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-56.8421052631579 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-47.36842105263158 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-37.89473684210526 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-28.421052631578945 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-18.94736842105263 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-9.473684210526315 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%289.473684210526315 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2818.94736842105263 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2828.421052631578945 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2837.89473684210526 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2847.36842105263159 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2856.84210526315789 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2866.31578947368422 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2875.78947368421052 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2885.26315789473685 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-86.89655172413794 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-80.6896551724138 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-74.48275862068965 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-68.27586206896552 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-62.06896551724138 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-55.86206896551724 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-49.6551724137931 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-43.44827586206897 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-37.241379310344826 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-31.03448275862069 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-24.827586206896555 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-18.620689655172413 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-12.41379310344827 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-6.206896551724142 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%286.206896551724142 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2812.41379310344827 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2818.620689655172413 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2824.827586206896555 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2831.034482758620683 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2837.241379310344826 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2843.448275862068954 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2849.65517241379311 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2855.86206896551724 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2862.06896551724137 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2868.27586206896552 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2874.48275862068965 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2880.68965517241378 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2886.89655172413794 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3C/svg%3E") right -60px bottom / min(560px, 90%) auto no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200' fill='none' stroke='%23D4A853' stroke-width='1.2'%3E%3Cpath d='M170 200a30 30 0 0 1 60 0'/%3E%3Cpath d='M138 200a62 62 0 0 1 124 0'/%3E%3Cpath d='M130 200a70 70 0 0 1 140 0'/%3E%3Cpath d='M96 200a104 104 0 0 1 208 0'/%3E%3Cpath d='M88 200a112 112 0 0 1 224 0'/%3E%3Cpath d='M50 200a150 150 0 0 1 300 0'/%3E%3Cpath d='M42 200a158 158 0 0 1 316 0'/%3E%3Cpath d='M10 200a190 190 0 0 1 380 0'/%3E%3Cpath transform='rotate%28-77.14285714285714 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-51.42857142857143 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-25.714285714285708 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2825.714285714285708 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2851.428571428571416 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2877.14285714285714 200 200%29' d='M196 170q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-84.70588235294117 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-74.11764705882354 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-63.529411764705884 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-52.94117647058823 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-42.35294117647059 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-31.764705882352942 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-21.17647058823529 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-10.588235294117652 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2810.588235294117652 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2821.17647058823529 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2831.764705882352942 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2842.35294117647058 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2852.94117647058823 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2863.529411764705884 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2874.11764705882354 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%2884.70588235294119 200 200%29' d='M196 130q-6 -15.0 4 -30q10 15.0 4 30'/%3E%3Cpath transform='rotate%28-85.26315789473685 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-75.78947368421052 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-66.3157894736842 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-56.8421052631579 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-47.36842105263158 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-37.89473684210526 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-28.421052631578945 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-18.94736842105263 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-9.473684210526315 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%289.473684210526315 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2818.94736842105263 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2828.421052631578945 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2837.89473684210526 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2847.36842105263159 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2856.84210526315789 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2866.31578947368422 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2875.78947368421052 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%2885.26315789473685 200 200%29' d='M196 88q-6 -17.0 4 -34q10 17.0 4 34'/%3E%3Cpath transform='rotate%28-86.89655172413794 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-80.6896551724138 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-74.48275862068965 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-68.27586206896552 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-62.06896551724138 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-55.86206896551724 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-49.6551724137931 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-43.44827586206897 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-37.241379310344826 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-31.03448275862069 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-24.827586206896555 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-18.620689655172413 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-12.41379310344827 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%28-6.206896551724142 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%280.0 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%286.206896551724142 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2812.41379310344827 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2818.620689655172413 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2824.827586206896555 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2831.034482758620683 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2837.241379310344826 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2843.448275862068954 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2849.65517241379311 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2855.86206896551724 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2862.06896551724137 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2868.27586206896552 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2874.48275862068965 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2880.68965517241378 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3Cpath transform='rotate%2886.89655172413794 200 200%29' d='M196 42q-6 -14.0 4 -28q10 14.0 4 28'/%3E%3C/svg%3E") left -200px top 60px / min(400px, 70%) auto no-repeat; }
+section::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 8% 20%, rgba(47,107,87,.28), transparent 38%), radial-gradient(circle at 92% 80%, rgba(212,168,83,.14), transparent 36%); }
+/* Destination card hover */
+.dcard:hover, .dcard:focus-visible { box-shadow: 0 22px 44px rgba(0,0,0,.45), 0 0 0 1px var(--line-gold); }
+@media (hover: none) { .dcard .cb-foot { opacity: 1; transform: none; } }
+/* Destination cards: slow zoom, description slides up */
+.dcard .ph { transition: transform 2.4s var(--ease); }
+.dcard:hover .ph, .dcard:focus-visible .ph { transform: scale(1.16); }
+.dcard::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(transparent 20%, rgba(6,12,11,.93) 75%); opacity: 0; transition: opacity .45s; }
+.dcard .cb .tg { display: block; max-height: 0; opacity: 0; font-size: .92rem; line-height: 1.55; color: #F4EFE6; transition: max-height .6s var(--ease), opacity .45s; }
+.dcard:hover::after, .dcard:focus-visible::after, .dcard:focus-within::after { opacity: 1; }
+.dcard:hover .cb .tg, .dcard:focus-visible .cb .tg, .dcard:focus-within .cb .tg { max-height: 12em; opacity: 1; }
+@media (hover: none) { .dcard::after { opacity: 1; } .dcard .cb .tg { max-height: 12em; opacity: 1; font-size: .85rem; } }
+/* Route map inside the planner */
+#planRoute { margin-top: 20px; }
+.pn-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
+.pn-stats strong { display: block; font-family: var(--serif); font-size: 1.7rem; color: var(--gold-bright); }
+.pn-stats span { font-size: .75rem; color: var(--mute); }
+#planMap { height: 340px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); isolation: isolate; }
+.pn-pin { display: grid; place-items: center; border-radius: 50%; background: #14402F; border: 2px solid #fff; color: #fff; font-weight: 700; font-size: .75rem; }
+/* Readable header over the bright photo */
+.site-header:not(.sc) .brand, .site-header:not(.sc) .site-nav { background: rgba(9,17,16,.82); border: 1px solid var(--line-gold); border-radius: 999px; text-shadow: none; }
+.site-header:not(.sc) .brand { padding: 6px 18px 6px 8px; }
+.site-header:not(.sc) .site-nav { padding: 4px 8px; }
+.site-header .brand, .site-header .site-nav a { color: #FFF8EA; }
+.site-header:not(.sc) select.lang, .site-header:not(.sc) .icon-btn { background-color: rgba(9,17,16,.9); color: #FFF8EA; }
+/* Soft blend from the hero photo into the next section */
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 190px; z-index: -1; pointer-events: none; background: linear-gradient(transparent, rgba(11,20,19,.55) 55%, var(--bg) 100%); }
+.hero + section { border-top: 0; }
+.hero + *::after { background-color: transparent; -webkit-mask-image: linear-gradient(transparent, #000 220px); mask-image: linear-gradient(transparent, #000 220px); }
+.hero + *::before { -webkit-mask-image: linear-gradient(transparent 90px, #000 300px); mask-image: linear-gradient(transparent 90px, #000 300px); }
+/* Slowly turning lotus medallions */
+.lotus-deco { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.lotus-deco::before { content: ""; position: absolute; top: 4%; right: -230px; width: min(520px, 90vw); aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400' fill='none' stroke='%23D4A853' stroke-width='1.2'%3E%3Ccircle cx='200' cy='200' r='22'/%3E%3Ccircle cx='200' cy='200' r='130'/%3E%3Ccircle cx='200' cy='200' r='194' stroke-dasharray='2 7'/%3E%3Cpath transform='rotate%280 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%2845 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%2890 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%28135 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%28180 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%28225 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%28270 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%28315 200 200%29' d='M200 178q-24-34 0-70q24 36 0 70'/%3E%3Cpath transform='rotate%280 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%2822.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%2845 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%2867.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%2890 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28112.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28135 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28157.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28180 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28202.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28225 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28247.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28270 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28292.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28315 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%28337.5 200 200%29' d='M200 112q-20-24 0-52q20 28 0 52'/%3E%3Cpath transform='rotate%280 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2811.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2822.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2833.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2845 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2856.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2867.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2878.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%2890 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28101.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28112.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28123.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28135 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28146.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28157.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28168.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28180 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28191.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28202.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28213.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28225 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28236.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28247.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28258.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28270 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28281.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28292.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28303.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28315 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28326.25 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28337.5 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3Cpath transform='rotate%28348.75 200 200%29' d='M200 70q-14-24 0-56q14 32 0 56'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .17; animation: lw-turn 120s linear infinite; }
+section:nth-of-type(even) > .lotus-deco::before { right: auto; left: -230px; top: auto; bottom: 4%; }
+@keyframes lw-turn { to { rotate: 360deg; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="brand" data-i="brand"></div>
-  <nav>
-    <a href="#planner" data-i="nPlan"></a><a href="#tour" data-i="nTour"></a><a href="#visitor" data-i="nVis"></a><a href="#chat" data-i="nChat"></a><a href="login.php">Admin</a>
-    <select class="lang" id="lang" aria-label="Language"><option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option><option value="de">Deutsch</option><option value="fr">Français</option></select>
-  </nav>
+
+<!-- ==================== HEADER ==================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#" class="brand" aria-label="Lanka Wander home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3c2.5 3.5 3 7 0 11-3-4-2.5-7.5 0-11z"/>
+          <path d="M12 14c3.8-1 6.5-3.2 7.5-6.5-3.5.5-6 2.5-7.5 6.5z"/>
+          <path d="M12 14c-3.8-1-6.5-3.2-7.5-6.5 3.5.5 6 2.5 7.5 6.5z"/>
+          <path d="M5 18.5c4.5 2 9.5 2 14 0"/>
+        </svg>
+      </span>
+      <span class="brand-text" data-i="brand"></span>
+    </a>
+
+    <div class="nav-wrap">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#places" data-i="nPlaces"></a>
+        <a href="#mapsec" data-i="nMap"></a>
+        <a href="#planner" data-i="nPlan"></a>
+        <a href="#tour" data-i="nTour"></a>
+        <a href="#visitor" data-i="nVis"></a>
+        <a href="#chat" data-i="nChat"></a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8"/>
+            <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+          <select class="lang" id="lang" aria-label="Language">
+            <option value="en">English</option>
+            <option value="si">සිංහල</option>
+            <option value="ta">தமிழ்</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+        <button class="nav-toggle" id="navOpen" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
 </header>
 
-<div class="hero"><canvas id="fx" aria-hidden="true"></canvas>
-  <div class="hc">
-    <h1 data-i="hT"></h1>
-    <p class="tag" data-i="h1"></p>
-    <a href="#planner" class="btn" data-i="cta"></a>
-  </div>
-  <div class="strip">
-    <a class="fi" href="#planner"><span class="ic"></span><span data-i="f1"></span></a>
-    <a class="fi" href="#tour"><span class="ic"></span><span data-i="f2"></span></a>
-    <a class="fi" href="#mapsec"><span class="ic"></span><span data-i="f3"></span></a>
-    <a class="fi" href="#chat"><span class="ic"></span><span data-i="f4"></span></a>
-  </div>
-</div>
-
-<section id="places"><h2 data-i="pl"></h2><p class="lead" data-i="plp"></p><div class="seg" id="seg"></div><div class="dgrid" id="cards"></div></section>
-
-<section id="why"><h2 data-i="rT"></h2>
-<div class="why">
-<div class="wi on"><span class="wc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><b data-i="r1t"></b><p data-i="r1d"></p></div>
-<div class="wi"><span class="wc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 2-3 6 7z"/><circle cx="17" cy="6" r="1.6"/></svg></span><b data-i="r2t"></b><p data-i="r2d"></p></div>
-<div class="wi"><span class="wc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><b data-i="r3t"></b><p data-i="r3d"></p></div>
-</div></section>
-
-<section id="split"><div class="split">
-<div class="collage"><div class="c1" style="--img:url(images/sig.jpg)"></div><div class="c2" style="--img:url(images/nuw.jpg)"></div><div class="c3" style="--img:url(images/ell.jpg)"></div></div>
-<div class="st"><h2 data-i="sT"></h2><p data-i="sP"></p><a class="btn" href="#planner" data-i="sB"></a></div>
-</div></section>
-
-<section id="mapsec"><h2 data-i="mT"></h2><p class="lead" data-i="mP"></p>
-<div class="mapframe"><div class="mapgrid"><div id="map" role="region" aria-label="Map of Sri Lanka"></div><div id="info" class="card" aria-live="polite"></div></div></div></section>
-
-<section id="hotels"><h2 data-i="ht"></h2><p class="lead" data-i="hp"></p><div class="hf"><div><label for="hd" data-i="hd"></label><select id="hd"></select></div><div><label for="hpr"><span data-i="hm"></span> $<b id="hv">300</b></label><input type="range" id="hpr" min="20" max="300" step="10" value="300"></div></div><div class="dgrid" id="hgrid"></div></section>
-<div class="modal" id="modal"><div class="mb" id="mb"></div></div>
-
-<section id="planner">
-  <h2 data-i="pT"></h2>
-  <p class="lead" data-i="pP"></p>
-  <div class="grid two">
-    <div class="card">
-      <label for="bud" data-i="bud"></label><input id="bud" type="number" min="100" step="50" value="800">
-      <label for="days" data-i="days"></label><input id="days" type="number" min="1" max="21" value="7">
-      <label data-i="ints"></label>
-      <div class="checks" id="ints"></div>
-      <button class="btn" id="go" data-i="go"></button>
+<!-- Mobile Navigation Drawer -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mobile-drawer">
+    <div class="mobile-drawer-head">
+      <span class="brand-text" data-i="brand"></span>
+      <button class="icon-btn" id="navClose" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="card" id="out" aria-live="polite"></div>
+    <a href="#places" data-i="nPlaces"></a>
+    <a href="#mapsec" data-i="nMap"></a>
+    <a href="#hotels" data-i="ht"></a>
+    <a href="#planner" data-i="nPlan"></a>
+    <a href="#tour" data-i="nTour"></a>
+    <a href="#visitor" data-i="nVis"></a>
+    <a href="#chat" data-i="nChat"></a>
   </div>
-</section>
-
-<section id="visitor"><h2 data-i="vT"></h2><p class="lead" data-i="vP"></p>
-<div class="card"><div class="frm">
-<div><label for="vn" data-i="vn"></label><input type="text" id="vn" autocomplete="name"></div>
-<div><label for="vc" data-i="vc"></label><input type="text" id="vc" autocomplete="country-name"></div>
-<div><label for="ve" data-i="ve"></label><input type="email" id="ve" autocomplete="email"></div>
-<div><label for="va" data-i="va"></label><input type="date" id="va"></div>
-<div><label for="vd" data-i="days"></label><input type="number" id="vd" min="1" max="60" value="7"></div>
-<div><label for="vb" data-i="bud"></label><input type="number" id="vb" min="0" step="50" value="800"></div>
-<div class="full"><label data-i="ints"></label><div class="checks" id="vints"></div></div>
-<div class="full"><label for="vm" data-i="vm"></label><textarea id="vm" maxlength="500"></textarea></div>
-</div><button class="btn" id="vs" data-i="vs"></button> <span id="vst" aria-live="polite"></span></div></section>
-
-<section id="tour">
-  <h2 data-i="tT"></h2>
-  <p class="lead" data-i="tP"></p>
-  <div id="pano360" style="height:380px;border-radius:12px;border:1px solid var(--line)"></div>
-  <div class="seg" id="p360" style="margin:10px 0 0"></div>
-  <div class="vids" style="margin-top:16px" id="vids"></div>
-</section>
-
-<section id="chat">
-  <h2 data-i="cT"></h2>
-  <div class="card">
-    <div class="log" id="log"></div>
-    <div class="row"><input id="q" aria-label="Question"><button id="ask" data-i="ask"></button></div>
-  </div>
-</section>
-
-<footer data-i="foot"></footer>
 </div>
+
+<!-- ==================== HERO ==================== -->
+<div class="hero">
+  <div class="hero-bg" aria-hidden="true"><video class="hero-video" muted loop playsinline preload="none" data-src="images/hero.mp4"></video></div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <svg class="hero-topo" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="0.6" aria-hidden="true">
+    <circle cx="200" cy="200" r="180" stroke-dasharray="3 6"/>
+    <circle cx="200" cy="200" r="140"/>
+    <circle cx="200" cy="200" r="102" stroke-dasharray="2 8"/>
+    <circle cx="200" cy="200" r="64"/>
+  </svg>
+
+  <div class="hero-motion" aria-hidden="true"><i class="bird" style="top:14%;width:30px;animation-duration:26s;animation-delay:-2s"><svg viewBox="0 0 40 16"><path d="M1 9Q11 0 20 10Q29 0 39 9Q29 5 20 14Q11 5 1 9Z"/></svg></i><i class="bird" style="top:17%;width:22px;animation-duration:26s;animation-delay:-0.6s"><svg viewBox="0 0 40 16"><path d="M1 9Q11 0 20 10Q29 0 39 9Q29 5 20 14Q11 5 1 9Z"/></svg></i><i class="bird" style="top:12%;width:18px;animation-duration:26s;animation-delay:-0s"><svg viewBox="0 0 40 16"><path d="M1 9Q11 0 20 10Q29 0 39 9Q29 5 20 14Q11 5 1 9Z"/></svg></i><i class="bird" style="top:26%;width:20px;animation-duration:38s;animation-delay:-19s"><svg viewBox="0 0 40 16"><path d="M1 9Q11 0 20 10Q29 0 39 9Q29 5 20 14Q11 5 1 9Z"/></svg></i><i class="bird" style="top:29%;width:15px;animation-duration:38s;animation-delay:-17.8s"><svg viewBox="0 0 40 16"><path d="M1 9Q11 0 20 10Q29 0 39 9Q29 5 20 14Q11 5 1 9Z"/></svg></i><i class="petal" style="left:3%;width:11px;animation-duration:15s;animation-delay:-3s"></i><i class="petal" style="left:10%;width:14px;animation-duration:18s;animation-delay:-4s"></i><i class="petal" style="left:17%;width:9px;animation-duration:12s;animation-delay:-0s"></i><i class="petal" style="left:24%;width:14px;animation-duration:19s;animation-delay:-9s"></i><i class="petal" style="left:31%;width:8px;animation-duration:14s;animation-delay:-16s"></i><i class="petal" style="left:38%;width:13px;animation-duration:15s;animation-delay:-5s"></i><i class="petal" style="left:45%;width:9px;animation-duration:15s;animation-delay:-6s"></i><i class="petal" style="left:52%;width:8px;animation-duration:15s;animation-delay:-8s"></i><i class="petal" style="left:59%;width:11px;animation-duration:13s;animation-delay:-9s"></i><i class="petal" style="left:66%;width:12px;animation-duration:16s;animation-delay:-2s"></i><i class="petal" style="left:73%;width:13px;animation-duration:17s;animation-delay:-16s"></i><i class="petal" style="left:80%;width:11px;animation-duration:13s;animation-delay:-7s"></i><i class="petal" style="left:87%;width:15px;animation-duration:15s;animation-delay:-2s"></i><i class="petal" style="left:94%;width:12px;animation-duration:11s;animation-delay:-9s"></i></div>
+  <div class="hero-inner">
+    <span class="hero-kicker" data-i="kicker"></span>
+    <h1 data-i="hT"></h1>
+    <p class="tag" data-i="sub"></p>
+    <div class="hero-actions">
+      <a href="#planner" class="btn">
+        <span data-i="cta"></span>
+        <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="#tour" class="btn glass">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <span data-i="nTour"></span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-strip-wrap">
+    <div class="hero-strip">
+      <a class="fi" href="#planner">
+        <span class="fi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+        <span class="fi-meta"><span class="fi-num">01</span><span data-i="f1"></span></span>
+      </a>
+      <a class="fi" href="#tour">
+        <span class="fi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
+        <span class="fi-meta"><span class="fi-num">02</span><span data-i="f2"></span></span>
+      </a>
+      <a class="fi" href="#mapsec">
+        <span class="fi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg></span>
+        <span class="fi-meta"><span class="fi-num">03</span><span data-i="f3"></span></span>
+      </a>
+      <a class="fi" href="#chat">
+        <span class="fi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span>
+        <span class="fi-meta"><span class="fi-num">04</span><span data-i="f4"></span></span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DESTINATIONS ==================== -->
+<section id="places">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey1"></span>
+      <h2 data-i="pl"></h2>
+      <p class="lead" data-i="plp"></p>
+    </div>
+    <div class="filter-bar">
+      <div class="seg" id="seg" role="tablist" aria-label="Filter destinations"></div>
+    </div>
+    <div class="dgrid dest-grid" id="cards"></div>
+  </div>
+</section>
+
+<!-- ==================== WHY CHOOSE US ==================== -->
+<section id="why" class="tinted">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey2"></span>
+      <h2 data-i="rT"></h2>
+    </div>
+    <div class="why">
+      <div class="wi on">
+        <div class="wi-top">
+          <span class="wc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+          <span class="wi-idx">01</span>
+        </div>
+        <b data-i="r1t"></b>
+        <p data-i="r1d"></p>
+      </div>
+      <div class="wi">
+        <div class="wi-top">
+          <span class="wc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 2-3 6 7z"/><circle cx="17" cy="6" r="1.6"/></svg></span>
+          <span class="wi-idx">02</span>
+        </div>
+        <b data-i="r2t"></b>
+        <p data-i="r2d"></p>
+      </div>
+      <div class="wi">
+        <div class="wi-top">
+          <span class="wc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
+          <span class="wi-idx">03</span>
+        </div>
+        <b data-i="r3t"></b>
+        <p data-i="r3d"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== EDITORIAL SPLIT ==================== -->
+<section id="split">
+  <div class="container">
+    <div class="split">
+      <div class="collage-wrap">
+        <div class="collage">
+          <div class="c1" data-label="Sigiriya" style="--img:url(images/sig.jpg)"></div>
+          <div class="c2" data-label="Nuwara Eliya" style="--img:url(images/nuw.jpg)"></div>
+          <div class="c3" data-label="Ella" style="--img:url(images/ell.jpg)"></div>
+        </div>
+        <div class="floating-stat" aria-hidden="true">
+          <strong>360°</strong>
+          <span data-i="statPano"></span>
+        </div>
+      </div>
+
+      <div class="st">
+        <span class="eyebrow left" data-i="ey3"></span>
+        <h2 data-i="sT"></h2>
+        <p data-i="sP"></p>
+        <div class="stat-row">
+          <div class="stat-item"><strong id="statDest">10</strong><span data-i="statReg"></span></div>
+          <div class="stat-item"><strong id="statHotels">16</strong><span data-i="ht"></span></div>
+          <div class="stat-item"><strong>5</strong><span data-i="statLang"></span></div>
+        </div>
+        <a class="btn" href="#planner">
+          <span data-i="sB"></span>
+          <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== INTERACTIVE MAP ==================== -->
+<section id="mapsec" class="tinted">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey4"></span>
+      <h2 data-i="mT"></h2>
+      <p class="lead" data-i="mP"></p>
+    </div>
+    <div class="mapframe">
+      <div class="mapgrid">
+        <div id="map" role="region" aria-label="Map of Sri Lanka"></div>
+        <div id="info" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== HOTELS ==================== -->
+<section id="hotels">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey5"></span>
+      <h2 data-i="ht"></h2>
+      <p class="lead" data-i="hp"></p>
+    </div>
+    <div class="hf">
+      <div class="hf-field">
+        <label for="hd" data-i="hd"></label>
+        <select id="hd"></select>
+      </div>
+      <div class="hf-field">
+        <label for="hpr" data-i="hm"></label>
+        <div class="range-wrap">
+          <input type="range" id="hpr" min="20" max="300" step="10" value="300">
+          <span class="price-pill">$<span id="hv">300</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="hgrid" id="hgrid"></div>
+  </div>
+</section>
+
+<!-- ==================== TRIP PLANNER ==================== -->
+<section id="planner" class="tinted">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey6"></span>
+      <h2 data-i="pT"></h2>
+      <p class="lead" data-i="pP"></p>
+    </div>
+    <div class="grid planner-grid">
+      <div class="card planner-card">
+        <div class="planner-inputs-row">
+          <div class="field-group">
+            <label for="bud" data-i="bud"></label>
+            <input id="bud" type="number" min="100" step="50" value="800">
+          </div>
+          <div class="field-group">
+            <label for="days" data-i="days"></label>
+            <input id="days" type="number" min="1" max="21" value="7">
+          </div>
+        </div>
+        <label data-i="ints"></label>
+        <div class="checks" id="ints"></div>
+        <button class="btn" id="go">
+          <span data-i="go"></span>
+          <svg class="arrow-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      <div id="planRoute" hidden>
+          <div class="pn-stats">
+            <div><strong id="pnDays">0</strong><span data-i="days_"></span></div>
+            <div><strong id="pnStops">0</strong><span data-i="statReg"></span></div>
+            <div><strong id="pnCost">$0</strong><span data-i="bud"></span></div>
+          </div>
+          <div id="planMap" role="region" aria-label="Route map"></div>
+        </div>
+      </div>
+      <div class="card" id="out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VISITOR DETAILS ==================== -->
+<section id="visitor">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey7"></span>
+      <h2 data-i="vT"></h2>
+      <p class="lead" data-i="vP"></p>
+    </div>
+    <div class="grid visitor-grid">
+      <aside class="visitor-aside">
+        <span class="eyebrow left" style="margin-bottom:0" data-i="nVis"></span>
+        <h3 data-i="vAsideT"></h3>
+        <p data-i="vP"></p>
+        <div class="perks">
+          <div class="perk">
+            <span class="perk-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span data-i="r1t"></span>
+          </div>
+          <div class="perk">
+            <span class="perk-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span data-i="r2t"></span>
+          </div>
+          <div class="perk">
+            <span class="perk-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <span data-i="r3t"></span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="card">
+        <div class="frm">
+          <div><label for="vn" data-i="vn"></label><input type="text" id="vn" autocomplete="name" placeholder="Amaya Perera"></div>
+          <div><label for="vc" data-i="vc"></label><input type="text" id="vc" autocomplete="country-name" placeholder="United Kingdom"></div>
+          <div><label for="ve" data-i="ve"></label><input type="email" id="ve" autocomplete="email" placeholder="you@example.com"></div>
+          <div><label for="va" data-i="va"></label><input type="date" id="va"></div>
+          <div><label for="vd" data-i="days"></label><input type="number" id="vd" min="1" max="60" value="7"></div>
+          <div><label for="vb" data-i="bud"></label><input type="number" id="vb" min="0" step="50" value="800"></div>
+          <div class="full"><label data-i="ints"></label><div class="checks" id="vints"></div></div>
+          <div class="full"><label for="vm" data-i="vm"></label><textarea id="vm" maxlength="500"></textarea></div>
+        </div>
+        <div class="frm-actions">
+          <button class="btn" id="vs">
+            <span data-i="vs"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+          <span id="vst" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 360° VIRTUAL TOUR ==================== -->
+<section id="tour" class="tinted">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey8"></span>
+      <h2 data-i="tT"></h2>
+      <p class="lead" data-i="tP"></p>
+    </div>
+    <div class="pano-frame">
+      <div id="pano360"></div>
+      <div class="pano-bar">
+        <div class="seg" id="p360"></div>
+      </div>
+    </div>
+    <div class="vids" id="vids"></div>
+  </div>
+</section>
+
+<!-- ==================== TRAVEL GUIDE CHAT ==================== -->
+<section id="chat">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow" data-i="ey9"></span>
+      <h2 data-i="cT"></h2>
+    </div>
+    <div class="card chat-shell">
+      <div class="chat-head">
+        <div class="chat-persona">
+          <span class="chat-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+          </span>
+          <div>
+            <b data-i="brand"></b>
+            <small data-i="nChat"></small>
+          </div>
+        </div>
+      </div>
+      <div class="log" id="log"></div>
+      <div class="chat-prompts" id="prompts"></div>
+      <div class="row">
+        <input id="q" aria-label="Question">
+        <button id="ask">
+          <span data-i="ask"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODAL ==================== -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="mb" id="mb"></div>
+</div>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3c2.5 3.5 3 7 0 11-3-4-2.5-7.5 0-11z"/>
+              <path d="M12 14c3.8-1 6.5-3.2 7.5-6.5-3.5.5-6 2.5-7.5 6.5z"/>
+              <path d="M12 14c-3.8-1-6.5-3.2-7.5-6.5 3.5.5 6 2.5 7.5 6.5z"/>
+              <path d="M5 18.5c4.5 2 9.5 2 14 0"/>
+            </svg>
+          </span>
+          <span class="brand-text" data-i="brand"></span>
+        </a>
+        <p data-i="foot"></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#places" data-i="nPlaces"></a>
+        <a href="#mapsec" data-i="nMap"></a>
+        <a href="#hotels" data-i="ht"></a>
+        <a href="#planner" data-i="nPlan"></a>
+        <a href="#tour" data-i="nTour"></a>
+        <a href="#chat" data-i="nChat"></a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; Lanka Wander</span>
+      <a href="login.php">Admin</a>
+    </div>
+  </div>
+</footer>
 
 <!-- =====================================================================
   ADD YOUR OWN DESTINATIONS HERE (no other code needs changing)
@@ -275,127 +2657,680 @@ const D=[
 ["gal","Galle","ගාල්ල",63,293,["culture","beach"],75,"Dutch fort and coastal walls.","ලන්දේසි බලකොටුව සහ වෙරළ තාප්ප."],
 ["mir","Mirissa","මිරිස්ස",80,301,["beach"],70,"Beaches and whale season.","වෙරළ සහ තල්මසුන් කාලය."]
 ];
-const TAG={culture:["Culture","ඓතිහාසික"],nature:["Nature & wildlife","ස්වභාවික"],beach:["Beaches","වෙරළ"],hills:["Hills & tea","කඳුකරය"]};
-const T={en:{hT:"Sri Lanka",f1:"AI trip planner",f2:"360° virtual tours",f3:"Interactive map",f4:"Sinhala & English",plp:"Tap a place to see details, hotels and what to expect.",rT:"Reasons For Choosing Us",r1t:"Smart planning",r1d:"Your budget, days and interests become a day-by-day route.",r2t:"See before you go",r2d:"360° views, photos and an interactive map of every stop.",r3t:"Two languages",r3d:"Every page works in Sinhala and English.",sT:"Here’s what makes a trip perfect",sP:"Whether it is a family holiday, a relaxed beach weekend or a hill-country adventure, tell us your budget, days and interests and get a route that fits.",sB:"Start planning",mT:"Explore The Island With Us",mP:"Pick a pin on the map, or switch to the satellite view.",nVis:"Your details",vT:"Visitor details",vP:"Tell us about your trip so our team can prepare your plan.",vn:"Name",vc:"Country",ve:"Email",va:"Arrival date",vm:"Message (optional)",vs:"Send details",vok:"Sent. Thank you!",vbad:"Please enter your name and a valid email.",vfail:"Could not send. Please try again.",aT:"Admin: visitor details",adl:"Download CSV",acnt:"submissions",noSub:"No submissions yet.",pl:"The Wonders Of Sri Lanka",ht:"Hotels",hp:"Sample stays with indicative prices per night (USD). Prices are demo data.",hd:"Destination",hm:"Max price",all:"All",saved:"Saved",close:"Close",onmap:"Show on map",stay:"Where to stay",nohotel:"No stays match yet.",brand:"Lanka Wander",nPlan:"Planner",nTour:"360° view",nChat:"Guide",h1:"Plan Sri Lanka around your budget, days and interests",lead:"Tap a place on the map, or let the planner build a route for you.",cta:"Build my trip",pT:"Trip planner",pP:"Enter your budget and time, pick what you enjoy, and get a day-by-day route.",bud:"Total budget per person (USD)",days:"Number of days",ints:"Interests",go:"Build my trip",tT:"360° view and videos",tP:"Drag to look around in 360°. Use the button in the corner for fullscreen.",cT:"Ask the travel guide",ask:"Ask",ph:"Try: beaches, Ella, budget",foot:"Costs are rough estimates for food, stay and transport. Check current prices before booking.",day:"Day",days_:"Days",total:"Estimated total",over:"Your budget is below the estimate for this route. Try fewer days or a higher budget.",perDay:"per day",empty:"Your route will appear here.",hi:"Hello! Ask me about a place, a theme like beaches, or costs.",nf:"I can answer about these places: ",cost:"Daily costs run from $",to:" to $",pick:"Good fits for that: "},
-si:{hT:"ශ්‍රී ලංකාව",f1:"AI සංචාර සැලසුම්කරු",f2:"360° අතථ්‍ය සංචාර",f3:"අන්තර්ක්‍රියාකාරී සිතියම",f4:"සිංහල සහ English",plp:"විස්තර, නවාතැන් සහ බලාපොරොත්තු විය හැකි දේ බැලීමට ස්ථානයක් ස්පර්ශ කරන්න.",rT:"අපව තෝරාගැනීමට හේතු",r1t:"ස්මාර්ට් සැලසුම්",r1d:"ඔබේ අයවැය, දින සහ රුචිකම් දිනපතා ගමන් මාර්ගයක් බවට පත් වේ.",r2t:"යාමට පෙර බලන්න",r2d:"සෑම ස්ථානයකම 360° දසුන්, ඡායාරූප සහ සිතියම.",r3t:"භාෂා දෙකක්",r3d:"සෑම පිටුවක්ම සිංහල සහ ඉංග්‍රීසියෙන් ක්‍රියා කරයි.",sT:"සංචාරයක් පරිපූර්ණ කරන දේ",sP:"පවුලේ නිවාඩුවක්, වෙරළ සති අන්තයක් හෝ කඳුකර වික්‍රමයක් වේවා, ඔබේ අයවැය, දින සහ රුචිකම් කියන්න, ගැලපෙන ගමන් මාර්ගයක් ලබාගන්න.",sB:"සැලසුම් කිරීම ආරම්භ කරන්න",mT:"අප සමඟ දිවයින ගවේෂණය කරන්න",mP:"සිතියමේ ස්ථානයක් තෝරන්න, නැතහොත් චන්ද්‍රිකා දසුනට මාරු වන්න.",nVis:"ඔබේ තොරතුරු",vT:"සංචාරකයාගේ තොරතුරු",vP:"ඔබේ ගමන ගැන අපට කියන්න, එවිට අපගේ කණ්ඩායමට ඔබේ සැලැස්ම සකසන්න පුළුවන්.",vn:"නම",vc:"රට",ve:"විද්‍යුත් තැපෑල",va:"පැමිණෙන දිනය",vm:"පණිවිඩය (අවශ්‍ය නම්)",vs:"තොරතුරු යවන්න",vok:"යවන ලදී. ස්තූතියි!",vbad:"කරුණාකර නම සහ නිවැරදි විද්‍යුත් තැපෑල ඇතුළත් කරන්න.",vfail:"යැවීමට නොහැකි විය. නැවත උත්සාහ කරන්න.",aT:"පරිපාලක: සංචාරක තොරතුරු",adl:"CSV බාගන්න",acnt:"ඉදිරිපත් කිරීම්",noSub:"තවම ඉදිරිපත් කිරීම් නැත.",pl:"ශ්‍රී ලංකාවේ අසිරිය",ht:"හෝටල්",hp:"රාත්‍රියකට දළ මිල (ඩොලර්) සහිත නිදර්ශන නවාතැන්. මිල ගණන් demo දත්ත වේ.",hd:"ගමනාන්තය",hm:"උපරිම මිල",all:"සියල්ල",saved:"සුරැකි",close:"වසන්න",onmap:"සිතියමේ පෙන්වන්න",stay:"නවාතැන්",nohotel:"ගැලපෙන නවාතැන් නැත.",brand:"ලංකා සංචාරය",nPlan:"සැලසුම්කරු",nTour:"360° දසුන",nChat:"මඟපෙන්වන්නා",h1:"ඔබේ අයවැය, දින සහ රුචිකම් අනුව ශ්‍රී ලංකාව සැලසුම් කරන්න",lead:"සිතියමේ ස්ථානයක් ස්පර්ශ කරන්න, නැතහොත් සැලසුම්කරුට ගමන් මාර්ගයක් සාදා දීමට ඉඩ දෙන්න.",cta:"මගේ ගමන සාදන්න",pT:"සංචාර සැලසුම්කරු",pP:"අයවැය සහ කාලය ඇතුළත් කර, ඔබ කැමති දේ තෝරා, දිනපතා ගමන් මාර්ගයක් ලබාගන්න.",bud:"පුද්ගලයෙකුට මුළු අයවැය (ඩොලර්)",days:"දින ගණන",ints:"රුචිකම්",go:"මගේ ගමන සාදන්න",tT:"360° දසුන සහ වීඩියෝ",tP:"වටපිටාව 360°න් බැලීමට ඇදගන්න. සම්පූර්ණ තිරයට යාමට කෙළවරේ ඇති බොත්තම භාවිත කරන්න.",cT:"සංචාර මඟපෙන්වන්නාගෙන් අසන්න",ask:"අසන්න",ph:"උදා: වෙරළ, ඇල්ල, අයවැය",foot:"වියදම් යනු ආහාර, නවාතැන් සහ ප්‍රවාහන සඳහා දළ ඇස්තමේන්තු වේ. වෙන්කිරීමට පෙර වත්මන් මිල පරීක්ෂා කරන්න.",day:"දිනය",days_:"දින",total:"ඇස්තමේන්තු මුළු වියදම",over:"මෙම ගමන් මාර්ගයේ ඇස්තමේන්තුවට වඩා ඔබේ අයවැය අඩුය. දින අඩු කරන්න, නැතහොත් අයවැය වැඩි කරන්න.",perDay:"දිනකට",empty:"ඔබේ ගමන් මාර්ගය මෙහි දිස්වේ.",hi:"ආයුබෝවන්! ස්ථානයක්, වෙරළ වැනි තේමාවක් හෝ වියදම් ගැන අසන්න.",nf:"මට පිළිතුරු දිය හැකි ස්ථාන: ",cost:"දිනපතා වියදම $",to:" සිට $",pick:"ගැලපෙන ස්ථාන: "}};
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TA={anu:"அனுராதபுரம்",tri:"திருகோணமலை",pol:"பொலன்னறுவை",sig:"சிகிரியா",kan:"கண்டி",nuw:"நுவரெலியா",ell:"எல்ல",yal:"யால",gal:"காலி",mir:"மிரிஸ்ஸ"};
-T.en.v360="View in 360°";T.en.nxt="Next:";T.si.v360="360° දසුන බලන්න";T.si.nxt="ඊළඟ:";
-T.ta={brand:"லங்கா வாண்டர்",nPlan:"திட்டமிடல்",nTour:"360° காட்சி",nChat:"வழிகாட்டி",nVis:"உங்கள் விவரங்கள்",hT:"இலங்கை",h1:"உங்கள் பட்ஜெட், நாட்கள், விருப்பங்களுக்கு ஏற்ப இலங்கையைத் திட்டமிடுங்கள்",cta:"என் பயணத்தை உருவாக்கு",f1:"AI பயணத் திட்டம்",f2:"360° மெய்நிகர் சுற்றுலா",f3:"ஊடாடும் வரைபடம்",f4:"பல மொழிகள்",pl:"இலங்கையின் அதிசயங்கள்",plp:"விவரங்கள், தங்குமிடங்கள் அறிய ஒரு இடத்தைத் தொடவும்.",rT:"எங்களைத் தேர்வு செய்வதற்கான காரணங்கள்",r1t:"புத்திசாலித் திட்டமிடல்",r2t:"போவதற்கு முன் பாருங்கள்",r3t:"பல மொழிகள்",sT:"ஒரு பயணத்தை முழுமையாக்குவது எது",sB:"திட்டமிடத் தொடங்கு",mT:"எங்களுடன் தீவை ஆராயுங்கள்",mP:"வரைபடத்தில் ஒரு இடத்தைத் தேர்ந்தெடுக்கவும்.",ht:"ஹோட்டல்கள்",hd:"சேருமிடம்",hm:"அதிகபட்ச விலை",all:"அனைத்தும்",saved:"சேமித்தவை",close:"மூடு",onmap:"வரைபடத்தில் காட்டு",stay:"தங்குமிடம்",pT:"பயணத் திட்டமிடுபவர்",pP:"பட்ஜெட்டையும் நேரத்தையும் உள்ளிட்டு, விருப்பங்களைத் தேர்ந்தெடுத்து, தினசரி வழியைப் பெறுங்கள்.",bud:"ஒருவருக்கான மொத்த பட்ஜெட் (USD)",days:"நாட்களின் எண்ணிக்கை",ints:"விருப்பங்கள்",go:"என் பயணத்தை உருவாக்கு",tT:"360° காட்சி மற்றும் வீடியோக்கள்",tP:"360°யில் சுற்றிப் பார்க்க இழுக்கவும்.",cT:"பயண வழிகாட்டியிடம் கேளுங்கள்",ask:"கேள்",ph:"உதா: கடற்கரை, எல்ல, பட்ஜெட்",vT:"பார்வையாளர் விவரங்கள்",vn:"பெயர்",vc:"நாடு",ve:"மின்னஞ்சல்",va:"வரும் தேதி",vm:"செய்தி (விருப்பம்)",vs:"விவரங்களை அனுப்பு",day:"நாள்",days_:"நாட்கள்",total:"மதிப்பிடப்பட்ட மொத்தம்",perDay:"ஒரு நாளுக்கு",empty:"உங்கள் வழி இங்கே தோன்றும்.",hi:"வணக்கம்! ஒரு இடம், கடற்கரை போன்ற தலைப்பு அல்லது செலவுகள் பற்றிக் கேளுங்கள்.",v360:"360° காட்சியைப் பார்",nxt:"அடுத்து:",g_culture:"பாரம்பரியம்",g_nature:"இயற்கை",g_beach:"கடற்கரை",g_hills:"மலைநாடு"};
-T.de={nPlan:"Planer",nTour:"360°-Ansicht",nChat:"Reiseführer",nVis:"Ihre Daten",h1:"Sri Lanka nach Budget, Tagen und Interessen planen",cta:"Meine Reise erstellen",f1:"KI-Reiseplaner",f2:"360°-Rundgänge",f3:"Interaktive Karte",f4:"Mehrsprachig",pl:"Die Wunder Sri Lankas",plp:"Tippen Sie auf einen Ort für Details und Unterkünfte.",rT:"Gründe, uns zu wählen",r1t:"Intelligente Planung",r2t:"Vorher ansehen",r3t:"Mehrere Sprachen",sT:"Was eine Reise perfekt macht",sB:"Planung starten",mT:"Entdecken Sie die Insel mit uns",mP:"Wählen Sie einen Pin auf der Karte oder die Satellitenansicht.",ht:"Hotels",hd:"Reiseziel",hm:"Höchstpreis",all:"Alle",saved:"Gemerkt",close:"Schließen",onmap:"Auf der Karte zeigen",stay:"Unterkunft",pT:"Reiseplaner",pP:"Budget und Zeit eingeben, Interessen wählen und eine Tagesroute erhalten.",bud:"Gesamtbudget pro Person (USD)",days:"Anzahl der Tage",ints:"Interessen",go:"Meine Reise erstellen",tT:"360°-Ansicht und Videos",tP:"Ziehen, um sich in 360° umzusehen.",cT:"Fragen Sie den Reiseführer",ask:"Fragen",ph:"Z. B. Strände, Ella, Budget",vT:"Besucherdaten",vn:"Name",vc:"Land",ve:"E-Mail",va:"Ankunftsdatum",vm:"Nachricht (optional)",vs:"Daten senden",day:"Tag",days_:"Tage",total:"Geschätzte Summe",perDay:"pro Tag",empty:"Ihre Route erscheint hier.",hi:"Hallo! Fragen Sie nach einem Ort, einem Thema wie Strände oder nach Kosten.",v360:"In 360° ansehen",nxt:"Weiter:",g_culture:"Kultur",g_nature:"Natur & Tierwelt",g_beach:"Strände",g_hills:"Hochland & Tee"};
-T.fr={nPlan:"Planificateur",nTour:"Vue 360°",nChat:"Guide",nVis:"Vos infos",h1:"Planifiez le Sri Lanka selon votre budget, vos jours et vos envies",cta:"Créer mon voyage",f1:"Planificateur IA",f2:"Visites virtuelles 360°",f3:"Carte interactive",f4:"Plusieurs langues",pl:"Les merveilles du Sri Lanka",plp:"Touchez un lieu pour voir détails et hébergements.",rT:"Pourquoi nous choisir",r1t:"Planification intelligente",r2t:"Voir avant de partir",r3t:"Plusieurs langues",sT:"Ce qui rend un voyage parfait",sB:"Commencer",mT:"Explorez l’île avec nous",mP:"Choisissez un repère sur la carte ou passez en vue satellite.",ht:"Hôtels",hd:"Destination",hm:"Prix max",all:"Tout",saved:"Favoris",close:"Fermer",onmap:"Voir sur la carte",stay:"Où dormir",pT:"Planificateur de voyage",pP:"Indiquez budget et durée, choisissez vos envies et obtenez un itinéraire jour par jour.",bud:"Budget total par personne (USD)",days:"Nombre de jours",ints:"Centres d’intérêt",go:"Créer mon voyage",tT:"Vue 360° et vidéos",tP:"Faites glisser pour regarder autour de vous à 360°.",cT:"Demandez au guide",ask:"Demander",ph:"Ex. : plages, Ella, budget",vT:"Informations visiteur",vn:"Nom",vc:"Pays",ve:"E-mail",va:"Date d’arrivée",vm:"Message (facultatif)",vs:"Envoyer",day:"Jour",days_:"Jours",total:"Total estimé",perDay:"par jour",empty:"Votre itinéraire apparaîtra ici.",hi:"Bonjour ! Posez une question sur un lieu, un thème comme les plages, ou les coûts.",v360:"Voir en 360°",nxt:"Suivant :",g_culture:"Culture",g_nature:"Nature et faune",g_beach:"Plages",g_hills:"Montagne et thé"};
-const KW={beach:["beach","වෙරළ","sea","whale","තල්මස"],hills:["hill","tea","cool","කඳු","තේ"],nature:["wildlife","safari","nature","leopard","සෆාරි","ස්වභාවික"],culture:["temple","history","culture","ancient","ඓතිහාසික","පුරාණ"]};
-let lang=(()=>{try{const v=localStorage.getItem('lw_lang')||navigator.language.slice(0,2);return['en','si','ta','de','fr'].includes(v)?v:'en'}catch(e){return'en'}})(),sel="sig",lastPlan=null;
-const E={anu:["🪷","#a16207","#fde047"],tri:["🏝️","#0891b2","#a5f3fc"],pol:["🏛️","#b45309","#fbbf24"],sig:["🏰","#9a3412","#fb923c"],kan:["🛕","#be123c","#fda4af"],nuw:["🍃","#047857","#6ee7b7"],ell:["🚂","#6d28d9","#a78bfa"],yal:["🐆","#15803d","#86efac"],gal:["⚓","#0e7490","#67e8f9"],mir:["🐋","#0369a1","#38bdf8"]};
-const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});
-let fav=new Set(),onlyFav=false;
-try{fav=new Set(JSON.parse(localStorage.getItem('lw_fav')||'[]'))}catch(e){}
-const H=[['anu','Sacred City Inn',45,4.1],['anu','Bo Tree Guesthouse',30,4.3],['tri','Harbour View Hotel',90,4.2],['tri','Nilaveli Beach Cabanas',55,4.4],['pol','Ancient City Lodge',50,4.0],['sig','Jungle Rock Lodge',60,4.2],['sig','Heritage Lake Resort',140,4.5],['kan','Lakeside Guesthouse',35,4.0],['kan','Hilltop Royal Villa',110,4.4],['nuw','Tea Valley Retreat',150,4.7],['ell','Misty Peak Homestay',45,4.6],['yal','Safari Tented Camp',180,4.6],['gal','Old Town Rooms',50,4.1],['gal','Fort Boutique Hotel',220,4.8],['mir','Palm Cabana',40,4.3],['mir','Whale Bay Beach Resort',120,4.4]];
-function tog(id){fav.has(id)?fav.delete(id):fav.add(id);try{localStorage.setItem('lw_fav',JSON.stringify([...fav]))}catch(e){}cards();rv()}
-function seg(){$('#seg').innerHTML=`<button class='${onlyFav?'':'on'}' data-v='0'>${t('all')}</button><button class='${onlyFav?'on':''}' data-v='1'>♥ ${t('saved')}</button>`;
- $('#seg').onclick=e=>{const b=e.target.closest('button');if(b){onlyFav=b.dataset.v=='1';seg();cards();rv()}}}
-function hcard(h){const d=D.find(x=>x[0]==h[0]);return `<div class='card hot'><div><h3 style='margin:0'>${h[1]}</h3><div class='tg'>${nm(d)} · ★${h[3]}</div></div><b>$${h[2]}</b></div>`}
-function hotels(){const v=$('#hd').value,m=+$('#hpr').value;$('#hv').textContent=m;
- $('#hgrid').innerHTML=H.filter(h=>(v=='all'||h[0]==v)&&h[2]<=m).map(hcard).join('')||`<p class='tg'>${t('nohotel')}</p>`;rv()}
-function hsel(){const c=$('#hd').value||'all';$('#hd').innerHTML=`<option value='all'>${t('all')}</option>`+D.map(d=>`<option value='${d[0]}'>${nm(d)}</option>`).join('');$('#hd').value=c}
-function openM(id){const d=D.find(x=>x[0]==id),e=E[id],hs=H.filter(h=>h[0]==id);
- $('#mb').innerHTML=`<div class='pic' style='height:150px;background:url(images/${id}.jpg) center/cover,linear-gradient(135deg,${e[1]},${e[2]})'></div><div style='padding:20px'><h2>${nm(d)}</h2><div>${d[5].map(g=>`<span class='chip'>${tg(g)}</span>`).join('')}<span class='chip'>~$${d[6]} ${t('perDay')}</span></div><p>${bl(d)}</p><h3>${t('stay')}</h3>${hs.map(h=>`<div class='tg'>🏨 ${h[1]} · $${h[2]} · ★${h[3]}</div>`).join('')||`<div class='tg'>${t('nohotel')}</div>`}<p style='text-align:right;margin-bottom:0'><button class='btn o' id='mm'>${t('onmap')}</button> <button class='btn o' id='m3'>${t('v360')}</button> <button class='btn' id='mc'>${t('close')}</button></p></div>`;
- $('#modal').classList.add('on');$('#mc').onclick=closeM;$('#m3').onclick=()=>{closeM();loadPano(id);document.querySelector('#tour').scrollIntoView({behavior:'smooth'})};$('#mm').onclick=()=>{sel=id;pins();info();closeM();document.querySelector('#mapsec').scrollIntoView({behavior:'smooth'})}}
-function closeM(){$('#modal').classList.remove('on')}
-let DB=null,UID=null,rows=[];
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function vints(){const c=[...document.querySelectorAll('#vints input:checked')].map(i=>i.value);$('#vints').innerHTML=Object.keys(TAG).map(k=>`<label><input type='checkbox' value='${k}' ${c.includes(k)?'checked':''}> ${tg(k)}</label>`).join('')}
-async function sendV(){const n=$('#vn').value.trim(),e=$('#ve').value.trim(),st=$('#vst');
- if(!n||!/^\S+@\S+\.\S+$/.test(e)){st.className='warn';st.textContent=t('vbad');return}
- const rec={name:n,country:$('#vc').value.trim(),email:e,arrival:$('#va').value,days:+$('#vd').value||0,budget:+$('#vb').value||0,interests:[...document.querySelectorAll('#vints input:checked')].map(i=>i.value),message:$('#vm').value.trim().slice(0,500),ts:Date.now()};
- try{const r=await fetch('submit.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});if(!r.ok)throw 0;st.className='ok';st.textContent=t('vok')}catch(x){st.className='warn';st.textContent=t('vfail')}}
-function adminHead(){$('#ah').innerHTML=['vn','vc','ve','va','days','bud','ints','vm'].map(k=>`<th>${t(k)}</th>`).join('')}
-function renderAdmin(){$('#acount').textContent=rows.length+' '+t('acnt');
- $('#ab').innerHTML=rows.map(r=>`<tr>${[r.name,r.country,r.email,r.arrival,r.days,'$'+r.budget,(r.interests||[]).map(g=>TAG[g]?tg(g):g).join(', '),r.message].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan='8'>${t('noSub')}</td></tr>`}
-async function csv(){const dl=await claude.use('downloads');if(!dl)return;
- const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
- const body=rows.map(r=>[r.name,r.country,r.email,r.arrival,r.days,r.budget,(r.interests||[]).join('; '),r.message].map(q).join(','));
- try{await dl.save({filename:'visitors.csv',data:['name,country,email,arrival,days,budget,interests,message',...body].join('\n')})}catch(e){}}
-function rv(){document.querySelectorAll("section>h2,section>p,.card,.vid,.wi,.collage>div,.st").forEach(e=>{if(!e.classList.contains("rv")){e.classList.add("rv");e.style.setProperty("--d",(Array.prototype.indexOf.call(e.parentNode.children,e)%8)*70+"ms");io.observe(e)}})}
-function cards(){$("#cards").innerHTML=D.filter(d=>!onlyFav||fav.has(d[0])).map(d=>{const e=E[d[0]];return `<div class="card dcard" tabindex="0" data-id="${d[0]}"><div class="pic"><div class="ph" style="background:url(images/${d[0]}.jpg) center/cover,linear-gradient(135deg,${e[1]},${e[2]})"></div><span class="pr">~$${d[6]}</span><span class="b3">360°</span><button class="fav" data-f="${d[0]}" aria-label="Save">${fav.has(d[0])?"♥":"♡"}</button></div><div class="cb"><h3>${nm(d)}</h3><div class="tg">${bl(d)}</div></div></div>`}).join("");
- document.querySelectorAll(".dcard").forEach(c=>{c.onclick=e=>{const f=e.target.closest('[data-f]');if(f){e.stopPropagation();tog(f.dataset.f);return}openM(c.dataset.id)};c.onkeydown=e=>{if(e.key=='Enter')openM(c.dataset.id)}})}
-const $=s=>document.querySelector(s),t=k=>T[lang][k]??T.en[k],nm=d=>lang=="si"?d[2]:lang=="ta"?TA[d[0]]:d[1],bl=d=>lang=="si"?d[8]:d[7],tg=g=>T[lang]["g_"+g]||TAG[g][lang=="si"?1:0];
 
+const TAG={culture:["Culture","ඓතිහාසික"],nature:["Nature & wildlife","ස්වභාවික"],beach:["Beaches","වෙරළ"],hills:["Hills & tea","කඳුකරය"]};
+
+const T={
+  en:{
+    kicker:"Curated Island Journeys",
+    nPlaces:"Destinations",nMap:"Map",
+    ey1:"Destinations",ey2:"Why Us",ey3:"Island Story",ey4:"Interactive Atlas",ey5:"Handpicked Stays",ey6:"Itinerary Builder",ey7:"Concierge",ey8:"Immersive View",ey9:"Instant Answers",
+    statPano:"Virtual panoramas",statReg:"Regions",statLang:"Languages",
+    vAsideT:"Crafted around the way you travel",
+    explore:"Explore",night:"/ night",
+    hT:"Sri Lanka",f1:"AI trip planner",f2:"360° virtual tours",f3:"Interactive map",f4:"Sinhala & English",
+    plp:"Tap a place to see details, hotels and what to expect.",
+    rT:"Reasons For Choosing Us",r1t:"Smart planning",r1d:"Your budget, days and interests become a day-by-day route.",r2t:"See before you go",r2d:"360° views, photos and an interactive map of every stop.",r3t:"Five languages",r3d:"Seamless experience in English, Sinhala, Tamil, German and French.",
+    sT:"Here’s what makes a trip perfect",sP:"Whether it is a family holiday, a relaxed beach weekend or a hill-country adventure, tell us your budget, days and interests and get a route that fits.",sB:"Start planning",
+    mT:"Explore The Island With Us",mP:"Pick a pin on the map, or switch to the satellite view.",
+    nVis:"Your details",vT:"Visitor details",vP:"Tell us about your trip so our team can prepare your plan.",vn:"Name",vc:"Country",ve:"Email",va:"Arrival date",vm:"Message (optional)",vs:"Send details",vok:"Sent. Thank you!",vbad:"Please enter your name and a valid email.",vfail:"Could not send. Please try again.",
+    aT:"Admin: visitor details",adl:"Download CSV",acnt:"submissions",noSub:"No submissions yet.",
+    pl:"The Wonders Of Sri Lanka",ht:"Hotels",hp:"Sample stays with indicative prices per night (USD). Prices are demo data.",hd:"Destination",hm:"Max price",all:"All",saved:"Saved",close:"Close",onmap:"Show on map",stay:"Where to stay",nohotel:"No stays match yet.",
+    brand:"Lanka Wander",nPlan:"Planner",nTour:"360° view",nChat:"Guide",
+    h1:"Plan Sri Lanka around your budget, days and interests",lead:"Tap a place on the map, or let the planner build a route for you.",sub:"Your Sri Lanka trip, planned your way",cta:"Build my trip",
+    pT:"Trip planner",pP:"Enter your budget and time, pick what you enjoy, and get a day-by-day route.",bud:"Total budget per person (USD)",days:"Number of days",ints:"Interests",go:"Build my trip",
+    tT:"360° view and videos",tP:"Drag to look around in 360°. Use the button in the corner for fullscreen.",
+    cT:"Ask the travel guide",ask:"Ask",ph:"Try: beaches, Ella, budget",
+    foot:"Costs are rough estimates for food, stay and transport. Check current prices before booking.",
+    day:"Day",days_:"Days",total:"Estimated total",over:"Your budget is below the estimate for this route. Try fewer days or a higher budget.",perDay:"per day",empty:"Your route will appear here.",
+    hi:"Hello! Ask me about a place, a theme like beaches, or costs.",nf:"I can answer about these places: ",cost:"Daily costs run from $",to:" to $",pick:"Good fits for that: ",
+    v360:"View in 360°",nxt:"Next:"
+  },
+  si:{
+    kicker:"විශේෂයෙන් තෝරාගත් දිවයිනේ චාරිකා",
+    nPlaces:"ගමනාන්ත",nMap:"සිතියම",
+    ey1:"ගමනාන්ත",ey2:"අපව තෝරාගැනීමට",ey3:"දිවයිනේ කතාව",ey4:"සිතියම",ey5:"නවාතැන්",ey6:"ගමන් සැලසුම්",ey7:"සේවාව",ey8:"360° අත්දැකීම",ey9:"ක්ෂණික පිළිතුරු",
+    statPano:"අතථ්‍ය දසුන්",statReg:"ප්‍රදේශ",statLang:"භාෂා",
+    vAsideT:"ඔබේ ගමනට ගැලපෙන ලෙස සකස් කර ඇත",
+    explore:"බලන්න",night:"/ රාත්‍රිය",
+    hT:"ශ්‍රී ලංකාව",f1:"AI සංචාර සැලසුම්කරු",f2:"360° අතථ්‍ය සංචාර",f3:"අන්තර්ක්‍රියාකාරී සිතියම",f4:"සිංහල සහ English",
+    plp:"විස්තර, නවාතැන් සහ බලාපොරොත්තු විය හැකි දේ බැලීමට ස්ථානයක් ස්පර්ශ කරන්න.",
+    rT:"අපව තෝරාගැනීමට හේතු",r1t:"ස්මාර්ට් සැලසුම්",r1d:"ඔබේ අයවැය, දින සහ රුචිකම් දිනපතා ගමන් මාර්ගයක් බවට පත් වේ.",r2t:"යාමට පෙර බලන්න",r2d:"සෑම ස්ථානයකම 360° දසුන්, ඡායාරූප සහ සිතියම.",r3t:"භාෂා පහක්",r3d:"සිංහල, ඉංග්‍රීසි, දෙමළ, ජර්මානු සහ ප්‍රංශ භාෂාවලින් ක්‍රියා කරයි.",
+    sT:"සංචාරයක් පරිපූර්ණ කරන දේ",sP:"පවුලේ නිවාඩුවක්, වෙරළ සති අන්තයක් හෝ කඳුකර වික්‍රමයක් වේවා, ඔබේ අයවැය, දින සහ රුචිකම් කියන්න, ගැලපෙන ගමන් මාර්ගයක් ලබාගන්න.",sB:"සැලසුම් කිරීම ආරම්භ කරන්න",
+    mT:"අප සමඟ දිවයින ගවේෂණය කරන්න",mP:"සිතියමේ ස්ථානයක් තෝරන්න, නැතහොත් චන්ද්‍රිකා දසුනට මාරු වන්න.",
+    nVis:"ඔබේ තොරතුරු",vT:"සංචාරකයාගේ තොරතුරු",vP:"ඔබේ ගමන ගැන අපට කියන්න, එවිට අපගේ කණ්ඩායමට ඔබේ සැලැස්ම සකසන්න පුළුවන්.",vn:"නම",vc:"රට",ve:"විද්‍යුත් තැපෑල",va:"පැමිණෙන දිනය",vm:"පණිවිඩය (අවශ්‍ය නම්)",vs:"තොරතුරු යවන්න",vok:"යවන ලදී. ස්තූතියි!",vbad:"කරුණාකර නම සහ නිවැරදි විද්‍යුත් තැපෑල ඇතුළත් කරන්න.",vfail:"යැවීමට නොහැකි විය. නැවත උත්සාහ කරන්න.",
+    aT:"පරිපාලක: සංචාරක තොරතුරු",adl:"CSV බාගන්න",acnt:"ඉදිරිපත් කිරීම්",noSub:"තවම ඉදිරිපත් කිරීම් නැත.",
+    pl:"ශ්‍රී ලංකාවේ අසිරිය",ht:"හෝටල්",hp:"රාත්‍රියකට දළ මිල (ඩොලර්) සහිත නිදර්ශන නවාතැන්. මිල ගණන් demo දත්ත වේ.",hd:"ගමනාන්තය",hm:"උපරිම මිල",all:"සියල්ල",saved:"සුරැකි",close:"වසන්න",onmap:"සිතියමේ පෙන්වන්න",stay:"නවාතැන්",nohotel:"ගැලපෙන නවාතැන් නැත.",
+    brand:"ලංකා සංචාරය",nPlan:"සැලසුම්කරු",nTour:"360° දසුන",nChat:"මඟපෙන්වන්නා",
+    h1:"ඔබේ අයවැය, දින සහ රුචිකම් අනුව ශ්‍රී ලංකාව සැලසුම් කරන්න",lead:"සිතියමේ ස්ථානයක් ස්පර්ශ කරන්න, නැතහොත් සැලසුම්කරුට ගමන් මාර්ගයක් සාදා දීමට ඉඩ දෙන්න.",sub:"ඔබ කැමති විදිහට ශ්‍රී ලංකා සංචාරයක්",cta:"මගේ ගමන සාදන්න",
+    pT:"සංචාර සැලසුම්කරු",pP:"අයවැය සහ කාලය ඇතුළත් කර, ඔබ කැමති දේ තෝරා, දිනපතා ගමන් මාර්ගයක් ලබාගන්න.",bud:"පුද්ගලයෙකුට මුළු අයවැය (ඩොලර්)",days:"දින ගණන",ints:"රුචිකම්",go:"මගේ ගමන සාදන්න",
+    tT:"360° දසුන සහ වීඩියෝ",tP:"වටපිටාව 360°න් බැලීමට ඇදගන්න. සම්පූර්ණ තිරයට යාමට කෙළවරේ ඇති බොත්තම භාවිත කරන්න.",
+    cT:"සංචාර මඟපෙන්වන්නාගෙන් අසන්න",ask:"අසන්න",ph:"උදා: වෙරළ, ඇල්ල, අයවැය",
+    foot:"වියදම් යනු ආහාර, නවාතැන් සහ ප්‍රවාහන සඳහා දළ ඇස්තමේන්තු වේ. වෙන්කිරීමට පෙර වත්මන් මිල පරීක්ෂා කරන්න.",
+    day:"දිනය",days_:"දින",total:"ඇස්තමේන්තු මුළු වියදම",over:"මෙම ගමන් මාර්ගයේ ඇස්තමේන්තුවට වඩා ඔබේ අයවැය අඩුය. දින අඩු කරන්න, නැතහොත් අයවැය වැඩි කරන්න.",perDay:"දිනකට",empty:"ඔබේ ගමන් මාර්ගය මෙහි දිස්වේ.",
+    hi:"ආයුබෝවන්! ස්ථානයක්, වෙරළ වැනි තේමාවක් හෝ වියදම් ගැන අසන්න.",nf:"මට පිළිතුරු දිය හැකි ස්ථාන: ",cost:"දිනපතා වියදම $",to:" සිට $",pick:"ගැලපෙන ස්ථාන: ",
+    v360:"360° දසුන බලන්න",nxt:"ඊළඟ:"
+  }
+};
+
+const TA={anu:"அனுராதபுரம்",tri:"திருகோணமலை",pol:"பொலன்னறுவை",sig:"சிகிரியா",kan:"கண்டி",nuw:"நுவரெலியா",ell:"எல்ல",yal:"யால",gal:"காலி",mir:"மிரிஸ்ஸ"};
+
+T.ta={brand:"லங்கா வாண்டர்",nPlaces:"இடங்கள்",nMap:"வரைபடம்",nPlan:"திட்டமிடல்",nTour:"360° காட்சி",nChat:"வழிகாட்டி",nVis:"உங்கள் விவரங்கள்",hT:"இலங்கை",h1:"உங்கள் பட்ஜெட், நாட்கள், விருப்பங்களுக்கு ஏற்ப இலங்கையைத் திட்டமிடுங்கள்",sub:"உங்கள் விருப்பப்படி இலங்கைப் பயணம்",cta:"என் பயணத்தை உருவாக்கு",f1:"AI பயணத் திட்டம்",f2:"360° மெய்நிகர் சுற்றுலா",f3:"ஊடாடும் வரைபடம்",f4:"பல மொழிகள்",pl:"இலங்கையின் அதிசயங்கள்",plp:"விவரங்கள், தங்குமிடங்கள் அறிய ஒரு இடத்தைத் தொடவும்.",rT:"எங்களைத் தேர்வு செய்வதற்கான காரணங்கள்",r1t:"புத்திசாலித் திட்டமிடல்",r2t:"போவதற்கு முன் பாருங்கள்",r3t:"பல மொழிகள்",sT:"ஒரு பயணத்தை முழுமையாக்குவது எது",sB:"திட்டமிடத் தொடங்கு",mT:"எங்களுடன் தீவை ஆராயுங்கள்",mP:"வரைபடத்தில் ஒரு இடத்தைத் தேர்ந்தெடுக்கவும்.",ht:"ஹோட்டல்கள்",hd:"சேருமிடம்",hm:"அதிகபட்ச விலை",all:"அனைத்தும்",saved:"சேமித்தவை",close:"மூடு",onmap:"வரைபடத்தில் காட்டு",stay:"தங்குமிடம்",pT:"பயணத் திட்டமிடுபவர்",pP:"பட்ஜெட்டையும் நேரத்தையும் உள்ளிட்டு, விருப்பங்களைத் தேர்ந்தெடுத்து, தினசரி வழியைப் பெறுங்கள்.",bud:"ஒருவருக்கான மொத்த பட்ஜெட் (USD)",days:"நாட்களின் எண்ணிக்கை",ints:"விருப்பங்கள்",go:"என் பயணத்தை உருவாக்கு",tT:"360° காட்சி மற்றும் வீடியோக்கள்",tP:"360°யில் சுற்றிப் பார்க்க இழுக்கவும்.",cT:"பயண வழிகாட்டியிடம் கேளுங்கள்",ask:"கேள்",ph:"உதா: கடற்கரை, எல்ல, பட்ஜெட்",vT:"பார்வையாளர் விவரங்கள்",vn:"பெயர்",vc:"நாடு",ve:"மின்னஞ்சல்",va:"வரும் தேதி",vm:"செய்தி (விருப்பம்)",vs:"விவரங்களை அனுப்பு",day:"நாள்",days_:"நாட்கள்",total:"மதிப்பிடப்பட்ட மொத்தம்",perDay:"ஒரு நாளுக்கு",empty:"உங்கள் வழி இங்கே தோன்றும்.",hi:"வணக்கம்! ஒரு இடம், கடற்கரை போன்ற தலைப்பு அல்லது செலவுகள் பற்றிக் கேளுங்கள்.",v360:"360° காட்சியைப் பார்",nxt:"அடுத்து:",g_culture:"பாரம்பரியம்",g_nature:"இயற்கை",g_beach:"கடற்கரை",g_hills:"மலைநாடு"};
+T.de={nPlaces:"Ziele",nMap:"Karte",nPlan:"Planer",nTour:"360°-Ansicht",nChat:"Reiseführer",nVis:"Ihre Daten",h1:"Sri Lanka nach Budget, Tagen und Interessen planen",sub:"Deine Sri-Lanka-Reise, ganz nach deinem Geschmack",cta:"Meine Reise erstellen",f1:"KI-Reiseplaner",f2:"360°-Rundgänge",f3:"Interaktive Karte",f4:"Mehrsprachig",pl:"Die Wunder Sri Lankas",plp:"Tippen Sie auf einen Ort für Details und Unterkünfte.",rT:"Gründe, uns zu wählen",r1t:"Intelligente Planung",r2t:"Vorher ansehen",r3t:"Mehrere Sprachen",sT:"Was eine Reise perfekt macht",sB:"Planung starten",mT:"Entdecken Sie die Insel mit uns",mP:"Wählen Sie einen Pin auf der Karte oder die Satellitenansicht.",ht:"Hotels",hd:"Reiseziel",hm:"Höchstpreis",all:"Alle",saved:"Gemerkt",close:"Schließen",onmap:"Auf der Karte zeigen",stay:"Unterkunft",pT:"Reiseplaner",pP:"Budget und Zeit eingeben, Interessen wählen und eine Tagesroute erhalten.",bud:"Gesamtbudget pro Person (USD)",days:"Anzahl der Tage",ints:"Interessen",go:"Meine Reise erstellen",tT:"360°-Ansicht und Videos",tP:"Ziehen, um sich in 360° umzusehen.",cT:"Fragen Sie den Reiseführer",ask:"Fragen",ph:"Z. B. Strände, Ella, Budget",vT:"Besucherdaten",vn:"Name",vc:"Land",ve:"E-Mail",va:"Ankunftsdatum",vm:"Nachricht (optional)",vs:"Daten senden",day:"Tag",days_:"Tage",total:"Geschätzte Summe",perDay:"pro Tag",empty:"Ihre Route erscheint hier.",hi:"Hallo! Fragen Sie nach einem Ort, einem Thema wie Strände oder nach Kosten.",v360:"In 360° ansehen",nxt:"Weiter:",g_culture:"Kultur",g_nature:"Natur & Tierwelt",g_beach:"Strände",g_hills:"Hochland & Tee"};
+T.fr={nPlaces:"Destinations",nMap:"Carte",nPlan:"Planificateur",nTour:"Vue 360°",nChat:"Guide",nVis:"Vos infos",h1:"Planifiez le Sri Lanka selon votre budget, vos jours et vos envies",sub:"Votre voyage au Sri Lanka, à votre façon",cta:"Créer mon voyage",f1:"Planificateur IA",f2:"Visites virtuelles 360°",f3:"Carte interactive",f4:"Plusieurs langues",pl:"Les merveilles du Sri Lanka",plp:"Touchez un lieu pour voir détails et hébergements.",rT:"Pourquoi nous choisir",r1t:"Planification intelligente",r2t:"Voir avant de partir",r3t:"Plusieurs langues",sT:"Ce qui rend un voyage parfait",sB:"Commencer",mT:"Explorez l’île avec nous",mP:"Choisissez un repère sur la carte ou passez en vue satellite.",ht:"Hôtels",hd:"Destination",hm:"Prix max",all:"Tout",saved:"Favoris",close:"Fermer",onmap:"Voir sur la carte",stay:"Où dormir",pT:"Planificateur de voyage",pP:"Indiquez budget et durée, choisissez vos envies et obtenez un itinéraire jour par jour.",bud:"Budget total par personne (USD)",days:"Nombre de jours",ints:"Centres d’intérêt",go:"Créer mon voyage",tT:"Vue 360° et vidéos",tP:"Faites glisser pour regarder autour de vous à 360°.",cT:"Demandez au guide",ask:"Demander",ph:"Ex. : plages, Ella, budget",vT:"Informations visiteur",vn:"Nom",vc:"Pays",ve:"E-mail",va:"Date d’arrivée",vm:"Message (facultatif)",vs:"Envoyer",day:"Jour",days_:"Jours",total:"Total estimé",perDay:"par jour",empty:"Votre itinéraire apparaîtra ici.",hi:"Bonjour ! Posez une question sur un lieu, un thème comme les plages, ou les coûts.",v360:"Voir en 360°",nxt:"Suivant :",g_culture:"Culture",g_nature:"Nature et faune",g_beach:"Plages",g_hills:"Montagne et thé"};
+
+const KW={beach:["beach","වෙරළ","sea","whale","තල්මස"],hills:["hill","tea","cool","කඳු","තේ"],nature:["wildlife","safari","nature","leopard","සෆාරි","ස්වභාවික"],culture:["temple","history","culture","ancient","ඓතිහාසික","පුරාණ"]};
+const E={anu:["🪷","#92611A","#D4A853"],tri:["🏝️","#125B69","#4BA3B5"],pol:["🏛️","#7A4B1A","#C98D4B"],sig:["🏰","#6E331F","#C96F4B"],kan:["🛕","#5C2233","#B45B73"],nuw:["🍃","#174C3A","#529478"],ell:["🚂","#2E435A","#6E8EAE"],yal:["🐆","#234729","#679E62"],gal:["⚓","#164857","#5296A8"],mir:["🐋","#123D5E","#4F8CB8"]};
+const H=[['anu','Sacred City Inn',45,4.1],['anu','Bo Tree Guesthouse',30,4.3],['tri','Harbour View Hotel',90,4.2],['tri','Nilaveli Beach Cabanas',55,4.4],['pol','Ancient City Lodge',50,4.0],['sig','Jungle Rock Lodge',60,4.2],['sig','Heritage Lake Resort',140,4.5],['kan','Lakeside Guesthouse',35,4.0],['kan','Hilltop Royal Villa',110,4.4],['nuw','Tea Valley Retreat',150,4.7],['ell','Misty Peak Homestay',45,4.6],['yal','Safari Tented Camp',180,4.6],['gal','Old Town Rooms',50,4.1],['gal','Fort Boutique Hotel',220,4.8],['mir','Palm Cabana',40,4.3],['mir','Whale Bay Beach Resort',120,4.4]];
 const LL={anu:[8.3114,80.4037],tri:[8.5874,81.2152],pol:[7.9403,81.0188],sig:[7.957,80.7603],kan:[7.2906,80.6337],nuw:[6.9497,80.7891],ell:[6.8667,81.0466],yal:[6.3724,81.5185],gal:[6.0329,80.217],mir:[5.9483,80.4716]};
-let MAP=null,LAYER=null;
-function pins(){if(!window.L)return;
- if(!MAP){MAP=L.map('map',{scrollWheelZoom:false,zoomSnap:.25});
-  const ES='https://server.arcgisonline.com/ArcGIS/rest/services/',AT='Tiles &copy; Esri';
-  const dark=L.tileLayer(ES+'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:AT}).addTo(MAP),
-   street=L.tileLayer(ES+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:AT}),
-   sat=L.tileLayer(ES+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery &copy; Esri'});
-  L.control.layers({'Dark':dark,'Street':street,'Satellite':sat}).addTo(MAP);LAYER=L.layerGroup().addTo(MAP);
-  const fit=()=>{MAP.invalidateSize();MAP.fitBounds(L.latLngBounds(Object.values(LL)).pad(.25))};
-  fit();setTimeout(fit,400);addEventListener('resize',fit)}
- LAYER.clearLayers();
- D.forEach(d=>{const m=L.marker(LL[d[0]],{icon:L.divIcon({className:'',html:`<div class='mk${d[0]==sel?' on':''}'></div>`,iconSize:[16,16]}),title:nm(d)}).addTo(LAYER);
-  const lf={sig:1,nuw:1}[d[0]];m.bindTooltip(nm(d),{permanent:true,direction:lf?'left':'right',offset:[lf?-10:10,0],className:'lbl'});
-  m.on('click',()=>{sel=d[0];pins();info()})})}
-function info(){const d=D.find(x=>x[0]==sel);$("#info").innerHTML=`<h3>${nm(d)}</h3><div>${bl(d)}</div><div>${d[5].map(g=>`<span class="chip">${tg(g)}</span>`).join("")}<span class="chip">~$${d[6]} ${t("perDay")}</span></div>`}
-function ints(){const c=[...document.querySelectorAll("#ints input:checked")].map(i=>i.value);$("#ints").innerHTML=Object.keys(TAG).map(k=>`<label><input type="checkbox" value="${k}" ${c.includes(k)||!c.length&&!window._i?"checked":""}> ${tg(k)}</label>`).join("");window._i=1}
-function alloc(p,n){const b=Math.floor(n/p.length),x=n%p.length;let s=1;return p.map((d,i)=>{const k=b+(i<x?1:0),r={d,from:s,to:s+k-1,k};s+=k;return r})}
-function build(){const b=+$("#bud").value||0,n=Math.max(1,Math.min(21,+$("#days").value||1));
- const c=[...document.querySelectorAll("#ints input:checked")].map(i=>i.value);const w=c.length?c:Object.keys(TAG);
- const sc=d=>d[5].filter(g=>w.includes(g)).length;
- let list=D.filter(d=>sc(d)>0).sort((a,z)=>sc(z)-sc(a));
- let pick=list.slice(0,Math.max(1,Math.min(list.length,Math.ceil(n/2))));
- const cost=p=>alloc(p,n).reduce((s,r)=>s+r.k*r.d[6],0);
- while(cost(pick)>b&&pick.length>1)pick.pop();
- pick.sort((a,z)=>D.indexOf(a)-D.indexOf(z));
- lastPlan={r:alloc(pick,n),total:cost(pick),b};showPlan()}
-function showPlan(){if(!lastPlan){$("#out").textContent=t("empty");return}
- const{r,total,b}=lastPlan;
- $("#out").innerHTML=r.map(x=>`<div class="stop"><b>${x.k>1?t("days_")+" "+x.from+"–"+x.to:t("day")+" "+x.from} · ${nm(x.d)}</b>${bl(x.d)}</div>`).join("")+`<p><b>${t("total")}: ~$${total}</b></p>`+(total>b?`<p class="warn">${t("over")}</p>`:"")}
-function reply(q){const ql=q.toLowerCase();
- const d=D.find(x=>ql.includes(x[1].toLowerCase())||q.includes(x[2]));
- if(d)return`${nm(d)}: ${bl(d)} ~$${d[6]} ${t("perDay")}.`;
- for(const g in KW)if(KW[g].some(w=>ql.includes(w)))return t("pick")+D.filter(x=>x[5].includes(g)).map(nm).join(", ")+".";
- if(/budget|cost|price|අයවැය|මිල|වියදම/.test(ql)){const v=D.map(x=>x[6]);return t("cost")+Math.min(...v)+t("to")+Math.max(...v)+"."}
- return t("nf")+D.map(nm).join(", ")+"."}
-function say(m,me){const e=document.createElement("div");e.className="msg"+(me?" me":"");e.textContent=m;$("#log").append(e);$("#log").scrollTop=1e9}
-function send(){const q=$("#q").value.trim();if(!q)return;say(q,1);say(reply(q));$("#q").value=""}
-function vids(){$("#vids").innerHTML=["sig","ell","mir","gal"].map(id=>{const d=D.find(x=>x[0]==id);return `<div class="vid" data-id="${id}" style="cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),url(images/${id}.jpg) center/cover,linear-gradient(135deg,var(--sea),var(--leaf))">${nm(d)}</div>`}).join("");
- document.querySelectorAll(".vid").forEach(v=>v.onclick=()=>openM(v.dataset.id))}
-function apply(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
- $("#lang").value=lang;$("#q").placeholder=t("ph");pins();info();ints();showPlan();vids();cards();seg();hsel();hotels();vints();rv();pbtn();if(pcur)loadPano(pcur,1);$("#log").innerHTML="";say(t("hi"))}
-$("#lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem('lw_lang',lang)}catch(x){}apply();if(!RM)document.querySelectorAll('.hc,section').forEach(el=>el.animate([{opacity:.15,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:550,easing:'ease-out'}))};
-$("#go").onclick=build;$("#ask").onclick=send;$("#q").onkeydown=e=>{if(e.key=="Enter")send()};
-$('#hd').onchange=hotels;$('#hpr').oninput=hotels;$('#vs').onclick=sendV;
-$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};document.addEventListener('keydown',e=>{if(e.key=='Escape')closeM()});
-EXTRA.forEach(x=>{if(!x.id||D.some(d=>d[0]==x.id))return;D.push([x.id,x.en,x.si||x.en,0,0,x.tags||["culture"],x.cost||50,x.blurb_en||"",x.blurb_si||x.blurb_en||""]);E[x.id]=[x.emoji||"📍",x.color1||"#0e7490",x.color2||"#67e8f9"];LL[x.id]=[x.lat??7.8,x.lng??80.7];TA[x.id]=x.ta||x.en;(x.hotels||[]).forEach(h=>H.push([x.id,h[0],h[1],h[2]||4]))});
-const P=D.map(d=>d[0]);let pv=null,pcur='';
-function gen(id){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),e=E[id];let q=0;for(const ch of id)q=q*31+ch.charCodeAt(0);const r=i=>((Math.sin(q*12.9898+i*78.233)*43758.5453)%1+1)%1;
- let g=x.createLinearGradient(0,0,0,H*.55);g.addColorStop(0,'#0b1a2a');g.addColorStop(.55,e[1]);g.addColorStop(1,e[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
- const sx=W*(.15+r(1)*.7),sg=x.createRadialGradient(sx,H*.5,4,sx,H*.5,260);sg.addColorStop(0,'rgba(255,248,210,1)');sg.addColorStop(.2,'rgba(255,230,150,.55)');sg.addColorStop(1,'rgba(255,230,150,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
- for(let L=0;L<4;L++){const base=H*(.5+L*.045),amp=40+L*14;x.beginPath();x.moveTo(0,H);for(let px=0;px<=W;px+=8){let y=base;for(let k=1;k<=3;k++)y-=amp/k*(.5+.5*Math.sin(6.2832*(k+L)*px/W+r(L*5+k)*6.3));x.lineTo(px,y)}x.lineTo(W,H);x.closePath();x.fillStyle='hsl('+(150+L*10+r(9)*60)+','+(30+L*6)+'%,'+(30-L*6)+'%)';x.fill()}
- return c.toDataURL('image/jpeg',.85)}
-function probe(id){return new Promise(res=>{const im=new Image();im.onload=()=>res({f:im.src,r:im.width/im.height});im.onerror=()=>res({f:gen(id),r:2});im.src='images/'+id+'360.jpg'})}
-function pbtn(){$('#p360').innerHTML=P.map(id=>`<button class='${id==pcur?'on':''}' data-i='${id}'>${nm(D.find(d=>d[0]==id))}</button>`).join('')}
-async function loadPano(id,keep){if(!window.pannellum)return;const d=D.find(x=>x[0]==id),n=D[(D.indexOf(d)+1)%D.length],a=keep&&pv?[pv.getYaw(),pv.getPitch()]:[0,0];pcur=id;pbtn();
- const p=await probe(id);if(pcur!=id)return;
- const o={type:'equirectangular',panorama:p.f,autoLoad:true,autoRotate:-2,yaw:a[0],pitch:a[1],hfov:100,hotSpots:[{pitch:-4,yaw:20,type:'info',text:nm(d)+': '+bl(d)},{pitch:-8,yaw:150,type:'info',text:t('nxt')+' '+nm(n),clickHandlerFunc:()=>loadPano(n[0])}]};
- if(p.r<1.95){const v=60;o.vaov=v;o.haov=Math.min(360,Math.round(v*p.r));o.minPitch=-v/2;o.maxPitch=v/2;o.pitch=0}
- try{if(pv)pv.destroy();pv=pannellum.viewer('pano360',o)}catch(e){}}
-$('#p360').onclick=e=>{const b=e.target.closest('button');if(b)loadPano(b.dataset.i)};
-document.addEventListener('scroll',()=>document.querySelector('header').classList.toggle('sc',scrollY>8),{passive:true});
-const navs=[...document.querySelectorAll('nav a[href^="#"]')];
-const so=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)navs.forEach(l=>l.classList.toggle('act',l.getAttribute('href')=='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-navs.forEach(l=>{const el=document.querySelector(l.getAttribute('href'));if(el)so.observe(el)});
-document.querySelectorAll('.wi').forEach(w=>w.onmouseenter=()=>document.querySelectorAll('.wi').forEach(x=>x.classList.toggle('on',x==w)));
-if(!RM){
- $('#cards').addEventListener('pointermove',e=>{const c=e.target.closest('.dcard');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*10+'deg');c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')});
- $('#cards').addEventListener('pointerout',e=>{const c=e.target.closest('.dcard');if(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
- addEventListener('scroll',()=>document.querySelector('.hero').style.setProperty('--py',Math.min(scrollY,900)*.14+'px'),{passive:true});
- (function(){const c=$('#fx'),x=c.getContext('2d');let W,H,ps=[];function rs(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;ps=Array.from({length:Math.round(W/26)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,s:.2+Math.random()*.6,p:Math.random()*6.3}))}
- rs();addEventListener('resize',rs);
- (function f(t){x.clearRect(0,0,W,H);for(const p of ps){p.y-=p.s;p.x+=Math.sin(t/1500+p.p)*.4;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}x.beginPath();x.fillStyle='rgba(233,226,122,'+(.2+.4*Math.sin(t/700+p.p)**2)+')';x.arc(p.x,p.y,p.r,0,6.3);x.fill()}requestAnimationFrame(f)})(0)})();
+
+const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $ = s => document.querySelector(s);
+const t = k => T[lang][k] ?? T.en[k];
+const nm = d => lang == "si" ? d[2] : lang == "ta" ? (TA[d[0]] || d[1]) : d[1];
+const bl = d => lang == "si" ? d[8] : d[7];
+const tg = g => T[lang]["g_" + g] || TAG[g][lang == "si" ? 1 : 0];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const heartSvg = filled => `<svg viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+
+let lang = (() => {
+  try {
+    const v = localStorage.getItem('lw_lang') || navigator.language.slice(0, 2);
+    return ['en', 'si', 'ta', 'de', 'fr'].includes(v) ? v : 'en';
+  } catch (e) { return 'en'; }
+})();
+let sel = "sig", lastPlan = null, activeFilter = "all";
+let fav = new Set();
+try { fav = new Set(JSON.parse(localStorage.getItem('lw_fav') || '[]')); } catch (e) {}
+
+const io = new IntersectionObserver(es => es.forEach(x => {
+  if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); }
+}), { threshold: 0.08 });
+
+function rv() {
+  document.querySelectorAll(".sec-head, .wi, .collage-wrap, .st, .mapframe, .hf, .pano-frame, .vid, .visitor-aside, .planner-card, .chat-shell").forEach((e, idx) => {
+    if (!e.classList.contains("rv")) {
+      e.classList.add("rv");
+      e.style.setProperty("--d", (idx % 4) * 55 + "ms");
+      io.observe(e);
+    }
+  });
 }
-apply();loadPano('sig');
+
+function tog(id) {
+  fav.has(id) ? fav.delete(id) : fav.add(id);
+  try { localStorage.setItem('lw_fav', JSON.stringify([...fav])); } catch (e) {}
+  seg(); cards();
+}
+
+function seg() {
+  const btns = [
+    `<button class='${activeFilter === 'all' ? 'on' : ''}' data-v='all' role='tab' aria-selected='${activeFilter === 'all'}'>${t('all')}</button>`,
+    ...Object.keys(TAG).map(k => `<button class='${activeFilter === k ? 'on' : ''}' data-v='${k}' role='tab' aria-selected='${activeFilter === k}'>${tg(k)}</button>`),
+    `<button class='fav-btn ${activeFilter === 'fav' ? 'on' : ''}' data-v='fav' role='tab' aria-selected='${activeFilter === 'fav'}'>♥ ${t('saved')} <span class='fav-count'>${fav.size}</span></button>`
+  ];
+  $('#seg').innerHTML = btns.join('');
+  $('#seg').onclick = e => {
+    const b = e.target.closest('button');
+    if (b) { activeFilter = b.dataset.v; seg(); cards(); }
+  };
+}
+
+function cards() {
+  const list = D.filter(d => {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'fav') return fav.has(d[0]);
+    return d[5].includes(activeFilter);
+  });
+  if (!list.length) {
+    $("#cards").innerHTML = `<div class="empty-state">${activeFilter === 'fav' ? '♥ ' + t('saved') + ': 0' : t('nohotel')}</div>`;
+    return;
+  }
+  $("#cards").innerHTML = list.map(d => {
+    const e = E[d[0]];
+    const isFav = fav.has(d[0]);
+    return `<article class="dcard" tabindex="0" data-id="${d[0]}" role="button" aria-label="${esc(nm(d))}">
+      <div class="pic">
+        <div class="ph" style="background:url(images/${d[0]}.jpg) center/cover,linear-gradient(155deg,${e[1]} 0%,#0E1B18 100%)"></div>
+        <span class="ph-emoji" aria-hidden="true">${e[0]}</span>
+      </div>
+      <div class="dcard-top">
+        <div class="badges-left">
+          <span class="pr">~$${d[6]} / ${t('day').toLowerCase()}</span>
+          <span class="b3">360°</span>
+        </div>
+        <button class="fav ${isFav ? 'saved' : ''}" data-f="${d[0]}" aria-label="Save ${esc(nm(d))}">${heartSvg(isFav)}</button>
+      </div>
+      <div class="cb">
+        <div class="cb-tags">${d[5].map(g => `<span class="cb-tag">${tg(g)}</span>`).join(' · ')}</div>
+        <h3>${nm(d)}</h3>
+        <div class="tg">${bl(d)}</div>
+        <div class="cb-foot"><span>${t('explore')}</span><span>→</span></div>
+      </div>
+    </article>`;
+  }).join("");
+
+  document.querySelectorAll(".dcard").forEach(c => {
+    c.onclick = e => {
+      const f = e.target.closest('[data-f]');
+      if (f) { e.stopPropagation(); tog(f.dataset.f); return; }
+      openM(c.dataset.id);
+    };
+    c.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openM(c.dataset.id); }
+    };
+  });
+}
+
+function hcard(h) {
+  const d = D.find(x => x[0] == h[0]);
+  return `<div class='hot' data-id='${h[0]}' tabindex='0' role='button'>
+    <div class='hot-top'>
+      <div>
+        <div class='hot-loc'>${E[h[0]][0]} ${nm(d)}</div>
+        <h3>${esc(h[1])}</h3>
+      </div>
+      <span class='rating-badge'>★ ${h[3].toFixed(1)}</span>
+    </div>
+    <div class='hot-foot'>
+      <div class='hot-price'><strong>$${h[2]}</strong><span>${t('night')}</span></div>
+      <span class='hot-cta'>${t('explore')} →</span>
+    </div>
+  </div>`;
+}
+
+function hotels() {
+  const v = $('#hd').value, m = +$('#hpr').value;
+  $('#hv').textContent = m;
+  const list = H.filter(h => (v == 'all' || h[0] == v) && h[2] <= m);
+  $('#hgrid').innerHTML = list.map(hcard).join('') || `<div class='empty-state'>${t('nohotel')}</div>`;
+  document.querySelectorAll('.hot').forEach(el => {
+    el.onclick = () => openM(el.dataset.id);
+    el.onkeydown = e => { if (e.key === 'Enter') openM(el.dataset.id); };
+  });
+}
+
+function hsel() {
+  const c = $('#hd').value || 'all';
+  $('#hd').innerHTML = `<option value='all'>${t('all')}</option>` + D.map(d => `<option value='${d[0]}'>${nm(d)}</option>`).join('');
+  $('#hd').value = c;
+}
+
+function openM(id) {
+  const d = D.find(x => x[0] == id), e = E[id], hs = H.filter(h => h[0] == id);
+  $('#mb').innerHTML = `
+    <div class='m-hero' style="background-image:url(images/${id}.jpg),linear-gradient(150deg,${e[1]},${e[2]})">
+      <button class='m-close' id='mx' aria-label='${t('close')}'>
+        <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' width='16' height='16'><path d='M6 6l12 12M18 6L6 18'/></svg>
+      </button>
+      <div class='m-title-wrap'><h2>${nm(d)}</h2></div>
+    </div>
+    <div class='m-body'>
+      <div class='m-chips'>
+        ${d[5].map(g => `<span class='chip'>${tg(g)}</span>`).join('')}
+        <span class='chip gold'>~$${d[6]} ${t('perDay')}</span>
+      </div>
+      <p class='m-desc'>${bl(d)}</p>
+      <div class='m-stay-title'>${t('stay')}</div>
+      <div class='m-stay-list'>
+        ${hs.map(h => `<div class='m-stay-item'><span>${esc(h[1])} · ★ ${h[3].toFixed(1)}</span><b>$${h[2]} ${t('night')}</b></div>`).join('') || `<div class='m-stay-item'>${t('nohotel')}</div>`}
+      </div>
+      <div class='m-actions'>
+        <button class='btn o sm' id='mm'>${t('onmap')}</button>
+        <button class='btn o sm' id='m3'>${t('v360')}</button>
+        <button class='btn sm' id='mc'>${t('close')}</button>
+      </div>
+    </div>`;
+  $('#modal').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  $('#mc').onclick = closeM;
+  $('#mx').onclick = closeM;
+  $('#m3').onclick = () => {
+    closeM();
+    loadPano(id);
+    document.querySelector('#tour').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('#mm').onclick = () => {
+    sel = id; pins(); info(); closeM();
+    document.querySelector('#mapsec').scrollIntoView({ behavior: 'smooth' });
+  };
+}
+
+function closeM() {
+  $('#modal').classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+/* Visitor form */
+function vints() {
+  const c = [...document.querySelectorAll('#vints input:checked')].map(i => i.value);
+  $('#vints').innerHTML = Object.keys(TAG).map(k => `<label><input type='checkbox' value='${k}' ${c.includes(k) ? 'checked' : ''}> ${tg(k)}</label>`).join('');
+}
+
+async function sendV() {
+  const n = $('#vn').value.trim(), e = $('#ve').value.trim(), st = $('#vst');
+  if (!n || !/^\S+@\S+\.\S+$/.test(e)) { st.className = 'warn'; st.textContent = t('vbad'); return; }
+  const rec = {
+    name: n,
+    country: $('#vc').value.trim(),
+    email: e,
+    arrival: $('#va').value,
+    days: +$('#vd').value || 0,
+    budget: +$('#vb').value || 0,
+    interests: [...document.querySelectorAll('#vints input:checked')].map(i => i.value),
+    message: $('#vm').value.trim().slice(0, 500),
+    ts: Date.now()
+  };
+  try {
+    const r = await fetch('submit.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
+    if (!r.ok) throw 0;
+    st.className = 'ok'; st.textContent = t('vok');
+  } catch (x) {
+    st.className = 'warn'; st.textContent = t('vfail');
+  }
+}
+
+/* Leaflet map */
+let MAP = null, LAYER = null;
+function pins() {
+  if (!window.L) return;
+  if (!MAP) {
+    MAP = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25 });
+    const ES = 'https://server.arcgisonline.com/ArcGIS/rest/services/', AT = 'Tiles &copy; Esri';
+    const dark = L.tileLayer(ES + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: AT }).addTo(MAP),
+      street = L.tileLayer(ES + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: AT }),
+      sat = L.tileLayer(ES + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' });
+    L.control.layers({ 'Dark': dark, 'Street': street, 'Satellite': sat }).addTo(MAP);
+    LAYER = L.layerGroup().addTo(MAP);
+    const fit = () => { MAP.invalidateSize(); MAP.fitBounds(L.latLngBounds(Object.values(LL)).pad(0.25)); };
+    fit(); setTimeout(fit, 400); addEventListener('resize', fit);
+  }
+  LAYER.clearLayers();
+  D.forEach(d => {
+    const m = L.marker(LL[d[0]], {
+      icon: L.divIcon({ className: '', html: `<div class='mk${d[0] == sel ? ' on' : ''}'></div>`, iconSize: [16, 16] }),
+      title: nm(d)
+    }).addTo(LAYER);
+    const lf = { sig: 1, nuw: 1 }[d[0]];
+    m.bindTooltip(nm(d), { permanent: true, direction: lf ? 'left' : 'right', offset: [lf ? -10 : 10, 0], className: 'lbl' });
+    m.on('click', () => { sel = d[0]; pins(); info(); });
+  });
+}
+
+function info() {
+  const d = D.find(x => x[0] == sel);
+  const e = E[sel];
+  $("#info").innerHTML = `
+    <div class="info-hero" style="background-image:url(images/${sel}.jpg),linear-gradient(150deg,${e[1]},#0E1B18)">
+      <span class="info-badge">~$${d[6]} ${t("perDay")}</span>
+    </div>
+    <div class="info-body">
+      <h3>${nm(d)}</h3>
+      <p class="info-desc">${bl(d)}</p>
+      <div class="info-chips">${d[5].map(g => `<span class="chip">${tg(g)}</span>`).join("")}</div>
+      <div class="info-actions">
+        <button class="btn sm" id="infoDet">${t("explore")}</button>
+        <button class="btn o sm" id="info360">${t("v360")}</button>
+      </div>
+    </div>`;
+  $('#infoDet').onclick = () => openM(sel);
+  $('#info360').onclick = () => {
+    loadPano(sel);
+    document.querySelector('#tour').scrollIntoView({ behavior: 'smooth' });
+  };
+}
+
+/* Trip planner */
+function ints() {
+  const c = [...document.querySelectorAll("#ints input:checked")].map(i => i.value);
+  $("#ints").innerHTML = Object.keys(TAG).map(k => `<label><input type="checkbox" value="${k}" ${c.includes(k) || (!c.length && !window._i) ? "checked" : ""}> ${tg(k)}</label>`).join("");
+  window._i = 1;
+}
+
+function alloc(p, n) {
+  const b = Math.floor(n / p.length), x = n % p.length;
+  let s = 1;
+  return p.map((d, i) => {
+    const k = b + (i < x ? 1 : 0), r = { d, from: s, to: s + k - 1, k };
+    s += k; return r;
+  });
+}
+
+function build() {
+  const b = +$("#bud").value || 0, n = Math.max(1, Math.min(21, +$("#days").value || 1));
+  const c = [...document.querySelectorAll("#ints input:checked")].map(i => i.value);
+  const w = c.length ? c : Object.keys(TAG);
+  const sc = d => d[5].filter(g => w.includes(g)).length;
+  let list = D.filter(d => sc(d) > 0).sort((a, z) => sc(z) - sc(a));
+  let pick = list.slice(0, Math.max(1, Math.min(list.length, Math.ceil(n / 2))));
+  const cost = p => alloc(p, n).reduce((s, r) => s + r.k * r.d[6], 0);
+  while (cost(pick) > b && pick.length > 1) pick.pop();
+  pick.sort((a, z) => D.indexOf(a) - D.indexOf(z));
+  lastPlan = { r: alloc(pick, n), total: cost(pick), b, n };
+  showPlan();
+}
+
+function showPlan() {
+  if (!lastPlan) {
+    $("#out").innerHTML = `<div class="out-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+      <div>${t("empty")}</div>
+    </div>`;
+    return;
+  }
+  const { r, total, b, n } = lastPlan;
+  const pct = b > 0 ? Math.min(100, Math.round((total / b) * 100)) : 100;
+  const over = total > b;
+  $("#out").innerHTML = `
+    <div class="plan-header">
+      <h3>${n} ${t("days_")}</h3>
+      <span class="chip gold">${r.length} ${t("statReg")}</span>
+    </div>
+    <div class="plan-timeline">
+      ${r.map(x => {
+        const e = E[x.d[0]];
+        return `<div class="stop">
+          <div class="stop-thumb" style="background-image:url(images/${x.d[0]}.jpg),linear-gradient(135deg,${e[1]},${e[2]})"></div>
+          <div class="stop-body">
+            <div class="stop-meta">
+              <span>${x.k > 1 ? t("days_") + " " + x.from + "–" + x.to : t("day") + " " + x.from}</span>
+              <span>~$${x.k * x.d[6]}</span>
+            </div>
+            <b>${nm(x.d)}</b>
+            <div class="stop-desc">${bl(x.d)}</div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="plan-summary">
+      <div class="sum-row">
+        <span>${t("total")}</span>
+        <strong>~$${total}</strong>
+      </div>
+      <div class="meter"><div class="meter-fill ${over ? 'over' : ''}" style="width:${pct}%"></div></div>
+      ${over ? `<p class="warn">${t("over")}</p>` : ''}
+    </div>`;
+}
+
+/* Chatbot */
+function reply(q) {
+  const ql = q.toLowerCase();
+  const d = D.find(x => ql.includes(x[1].toLowerCase()) || q.includes(x[2]));
+  if (d) return `${nm(d)}: ${bl(d)} ~$${d[6]} ${t("perDay")}.`;
+  for (const g in KW) if (KW[g].some(w => ql.includes(w))) return t("pick") + D.filter(x => x[5].includes(g)).map(nm).join(", ") + ".";
+  if (/budget|cost|price|අයවැය|මිල|වියදම/.test(ql)) {
+    const v = D.map(x => x[6]);
+    return t("cost") + Math.min(...v) + t("to") + Math.max(...v) + ".";
+  }
+  return t("nf") + D.map(nm).join(", ") + ".";
+}
+function say(m, me) {
+  const e = document.createElement("div");
+  e.className = "msg" + (me ? " me" : "");
+  e.textContent = m;
+  $("#log").append(e);
+  $("#log").scrollTop = 1e9;
+}
+function send(preset) {
+  const q = (typeof preset === 'string' ? preset : $("#q").value).trim();
+  if (!q) return;
+  say(q, 1);
+  say(reply(q));
+  if (typeof preset !== 'string') $("#q").value = "";
+}
+function renderPrompts() {
+  const items = ["Beaches", "Ella", "Sigiriya", "Wildlife", "Budget"];
+  $("#prompts").innerHTML = items.map(p => `<button class="prompt-chip" type="button" data-q="${p}">${p}</button>`).join('');
+  $("#prompts").onclick = e => {
+    const b = e.target.closest('button');
+    if (b) send(b.dataset.q);
+  };
+}
+
+/* Highlights strip under 360 viewer */
+function vids() {
+  $("#vids").innerHTML = ["sig", "ell", "mir", "gal"].map(id => {
+    const d = D.find(x => x[0] == id), e = E[id];
+    return `<div class="vid" data-id="${id}" tabindex="0" role="button" style="--vbg:url(images/${id}.jpg),linear-gradient(145deg,${e[1]},#0D1B18)">
+      <span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      <div class="vid-label"><span>~$${d[6]} ${t('perDay')}</span><strong>${nm(d)}</strong></div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll(".vid").forEach(v => {
+    v.onclick = () => openM(v.dataset.id);
+    v.onkeydown = e => { if (e.key === 'Enter') openM(v.dataset.id); };
+  });
+}
+
+/* Merge EXTRA destinations before initializing */
+EXTRA.forEach(x => {
+  if (!x.id || D.some(d => d[0] == x.id)) return;
+  D.push([x.id, x.en, x.si || x.en, 0, 0, x.tags || ["culture"], x.cost || 50, x.blurb_en || "", x.blurb_si || x.blurb_en || ""]);
+  E[x.id] = [x.emoji || "📍", x.color1 || "#125B69", x.color2 || "#D4A853"];
+  LL[x.id] = [x.lat ?? 7.8, x.lng ?? 80.7];
+  TA[x.id] = x.ta || x.en;
+  (x.hotels || []).forEach(h => H.push([x.id, h[0], h[1], h[2] || 4]));
+});
+$('#statDest').textContent = D.length;
+$('#statHotels').textContent = H.length;
+
+/* 360° Pannellum viewer */
+const P = D.map(d => d[0]);
+let pv = null, pcur = '';
+function gen(id) {
+  const W = 2048, Hh = 1024, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const x = c.getContext('2d'), e = E[id];
+  let q = 0; for (const ch of id) q = q * 31 + ch.charCodeAt(0);
+  const r = i => ((Math.sin(q * 12.9898 + i * 78.233) * 43758.5453) % 1 + 1) % 1;
+  let g = x.createLinearGradient(0, 0, 0, Hh * 0.56);
+  g.addColorStop(0, '#0B1615'); g.addColorStop(0.58, e[1]); g.addColorStop(1, e[2]);
+  x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+  const sx = W * (0.18 + r(1) * 0.64), sg = x.createRadialGradient(sx, Hh * 0.5, 4, sx, Hh * 0.5, 290);
+  sg.addColorStop(0, 'rgba(255,244,214,0.95)'); sg.addColorStop(0.22, 'rgba(229,191,115,0.48)'); sg.addColorStop(1, 'rgba(229,191,115,0)');
+  x.fillStyle = sg; x.fillRect(0, 0, W, Hh);
+  for (let L = 0; L < 4; L++) {
+    const base = Hh * (0.5 + L * 0.048), amp = 42 + L * 14;
+    x.beginPath(); x.moveTo(0, Hh);
+    for (let px = 0; px <= W; px += 8) {
+      let y = base;
+      for (let k = 1; k <= 3; k++) y -= amp / k * (0.5 + 0.5 * Math.sin(6.2832 * (k + L) * px / W + r(L * 5 + k) * 6.3));
+      x.lineTo(px, y);
+    }
+    x.lineTo(W, Hh); x.closePath();
+    x.fillStyle = `hsl(${160 + L * 6 + r(9) * 18}, ${24 + L * 4}%, ${22 - L * 4}%)`;
+    x.fill();
+  }
+  return c.toDataURL('image/jpeg', 0.85);
+}
+function probe(id) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => res({ f: im.src, r: im.width / im.height });
+    im.onerror = () => res({ f: gen(id), r: 2 });
+    im.src = 'images/' + id + '360.jpg';
+  });
+}
+function pbtn() {
+  $('#p360').innerHTML = P.map(id => `<button class='${id == pcur ? 'on' : ''}' data-i='${id}'>${nm(D.find(d => d[0] == id))}</button>`).join('');
+}
+async function loadPano(id, keep) {
+  if (!window.pannellum) return;
+  const d = D.find(x => x[0] == id), n = D[(D.indexOf(d) + 1) % D.length], a = keep && pv ? [pv.getYaw(), pv.getPitch()] : [0, 0];
+  pcur = id; pbtn();
+  const p = await probe(id);
+  if (pcur != id) return;
+  const o = {
+    type: 'equirectangular',
+    panorama: p.f,
+    autoLoad: true,
+    autoRotate: -2,
+    yaw: a[0],
+    pitch: a[1],
+    hfov: 100,
+    hotSpots: [
+      { pitch: -4, yaw: 20, type: 'info', text: nm(d) + ': ' + bl(d) },
+      { pitch: -8, yaw: 150, type: 'info', text: t('nxt') + ' ' + nm(n), clickHandlerFunc: () => loadPano(n[0]) }
+    ]
+  };
+  if (p.r < 1.95) {
+    const v = 60; o.vaov = v; o.haov = Math.min(360, Math.round(v * p.r)); o.minPitch = -v / 2; o.maxPitch = v / 2; o.pitch = 0;
+  }
+  try { if (pv) pv.destroy(); pv = pannellum.viewer('pano360', o); } catch (e) {}
+}
+
+function apply() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach(e => e.textContent = t(e.dataset.i));
+  $("#lang").value = lang;
+  $("#q").placeholder = t("ph");
+  pins(); info(); ints(); showPlan(); vids(); cards(); seg(); hsel(); hotels(); vints(); rv(); pbtn(); renderPrompts();
+  if (pcur) loadPano(pcur, 1);
+  $("#log").innerHTML = "";
+  say(t("hi"));
+}
+
+/* Event wiring */
+$("#lang").onchange = e => {
+  lang = e.target.value;
+  try { localStorage.setItem('lw_lang', lang); } catch (x) {}
+  apply();
+};
+$("#go").onclick = build;
+$("#ask").onclick = () => send();
+$("#q").onkeydown = e => { if (e.key == "Enter") send(); };
+$('#hd').onchange = hotels;
+$('#hpr').oninput = hotels;
+$('#vs').onclick = sendV;
+$('#p360').onclick = e => { const b = e.target.closest('button'); if (b) loadPano(b.dataset.i); };
+$('#modal').onclick = e => { if (e.target.id == 'modal') closeM(); };
+document.addEventListener('keydown', e => {
+  if (e.key == 'Escape') { closeM(); closeDrawer(); }
+});
+
+/* Mobile menu drawer */
+const mMenu = $('#mobileMenu'), navOpen = $('#navOpen');
+function openDrawer() {
+  mMenu.classList.add('open');
+  mMenu.setAttribute('aria-hidden', 'false');
+  navOpen.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+  if (!mMenu.classList.contains('open')) return;
+  mMenu.classList.remove('open');
+  mMenu.setAttribute('aria-hidden', 'true');
+  navOpen.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+navOpen.onclick = openDrawer;
+$('#navClose').onclick = closeDrawer;
+mMenu.onclick = e => { if (e.target === mMenu) closeDrawer(); };
+mMenu.querySelectorAll('a').forEach(a => a.onclick = closeDrawer);
+
+/* Header scroll & scrollspy */
+document.addEventListener('scroll', () => {
+  document.querySelector('.site-header').classList.toggle('sc', scrollY > 18);
+}, { passive: true });
+
+const navs = [...document.querySelectorAll('.site-nav a[href^="#"]')];
+const so = new IntersectionObserver(es => es.forEach(x => {
+  if (x.isIntersecting) navs.forEach(l => l.classList.toggle('act', l.getAttribute('href') == '#' + x.target.id));
+}), { rootMargin: '-40% 0px -50% 0px' });
+navs.forEach(l => { const el = document.querySelector(l.getAttribute('href')); if (el) so.observe(el); });
+
+document.querySelectorAll('.wi').forEach(w => {
+  w.onmouseenter = () => document.querySelectorAll('.wi').forEach(x => x.classList.toggle('on', x == w));
+});
+
+if (!RM) {
+  addEventListener('scroll', () => {
+    const heroBg = document.querySelector('.hero-bg');
+    if (heroBg) heroBg.style.setProperty('--py', Math.min(scrollY, 900) * 0.14 + 'px');
+  }, { passive: true });
+}
+
+apply();
+loadPano('sig');
+</script>
+<script>
+(() => {
+  const v = document.querySelector('.hero-video');
+  if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  v.muted = true;
+  v.addEventListener('playing', () => v.classList.add('on'));
+  v.src = v.dataset.src;
+  v.play().catch(() => {});
+})();
+</script>
+<script>
+/* Count-up numbers and animated plan route */
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const row = document.querySelector('.stat-row');
+  if (row && !still) {
+    const io = new IntersectionObserver(([x]) => {
+      if (!x.isIntersecting) return;
+      io.disconnect();
+      row.querySelectorAll('strong').forEach(el => {
+        const end = +el.textContent, t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / 1600);
+          el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        el.textContent = 0;
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.6 });
+    io.observe(row);
+  }
+
+  const box = document.getElementById('planRoute');
+  let pm = null, layer = null;
+  const up = (el, end, pre) => {
+    const t0 = performance.now();
+    const step = now => {
+      const k = still ? 1 : Math.max(0, Math.min(1, (now - t0) / 1400));
+      el.textContent = pre + Math.round(end * k);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    step(t0);
+  };
+  function drawRoute() {
+    box.hidden = !lastPlan;
+    if (!lastPlan) return;
+    up(document.getElementById('pnDays'), lastPlan.n, '');
+    up(document.getElementById('pnStops'), lastPlan.r.length, '');
+    up(document.getElementById('pnCost'), lastPlan.total, '$');
+    if (!window.L) return;
+    if (!pm) {
+      pm = L.map('planMap', { scrollWheelZoom: false, zoomSnap: 0.25 });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles &copy; Esri' }).addTo(pm);
+      layer = L.layerGroup().addTo(pm);
+    }
+    layer.clearLayers();
+    const pts = lastPlan.r.map(x => LL[x.d[0]]);
+    pm.invalidateSize();
+    pm.fitBounds(L.latLngBounds(pts).pad(0.3), { animate: false, maxZoom: 10 });
+    lastPlan.r.forEach((x, i) => L.marker(pts[i], { icon: L.divIcon({ className: 'pn-pin', html: String(i + 1), iconSize: [24, 24] }) }).bindTooltip(nm(x.d)).addTo(layer));
+    if (pts.length < 2) return;
+    const path = L.polyline(pts, { color: '#C0392B', weight: 4, interactive: false }).addTo(layer).getElement();
+    if (!path || still) return;
+    const len = path.getTotalLength();
+    path.animate([{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }], { duration: 2800, easing: 'ease-in-out' });
+  }
+  const orig = showPlan;
+  showPlan = () => { orig(); drawRoute(); };
+  drawRoute();
+})();
+</script>
+<script>
+document.querySelectorAll('section').forEach(sec => {
+  const d = document.createElement('div');
+  d.className = 'lotus-deco';
+  d.setAttribute('aria-hidden', 'true');
+  sec.append(d);
+});
 </script>
 </body>
 </html>
