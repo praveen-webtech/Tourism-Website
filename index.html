@@ -2198,6 +2198,14 @@ section:nth-of-type(even) > .lotus-deco::before { right: auto; left: -230px; top
   .site-header .brand, .site-header .brand * { font-size: 1rem; }
   .site-header:not(.sc) .brand { padding: 4px 10px 4px 4px; }
   #planMap { height: 280px; }
+  .hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); animation: none; }
+}
+/* Portrait photo for phones, used only when images/hero-mobile.jpg exists */
+@media (max-width: 640px) {
+  .hero.has-mobile .hero-bg { inset: 0; height: auto; background: url(images/hero-mobile.jpg) center top / cover no-repeat; }
+  .hero.has-mobile .hero-video { display: none; }
+  .hero.has-mobile .hero-inner { padding-top: 45svh; }
+  .hero.has-mobile::after { display: block; }
 }
 </style>
 </head>
@@ -3343,6 +3351,13 @@ document.querySelectorAll('section').forEach(sec => {
   d.setAttribute('aria-hidden', 'true');
   sec.append(d);
 });
+</script>
+<script>
+if (matchMedia('(max-width: 640px)').matches) {
+  const im = new Image();
+  im.onload = () => document.querySelector('.hero').classList.add('has-mobile');
+  im.src = 'images/hero-mobile.jpg';
+}
 </script>
 </body>
 </html>
