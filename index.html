@@ -2207,6 +2207,16 @@ section:nth-of-type(even) > .lotus-deco::before { right: auto; left: -230px; top
   .hero.has-mobile .hero-inner { padding-top: 45svh; }
   .hero.has-mobile::after { display: block; }
 }
+/* Phone: text sits over the photo, like desktop */
+@media (max-width: 640px) {
+  .hero:not(.has-mobile) .hero-bg { inset: 81px 0 0; height: auto; background: none; }
+  .hero:not(.has-mobile) .hero-bg::before, .hero:not(.has-mobile) .hero-bg::after { content: ""; position: absolute; left: 0; right: 0; background: url(images/hero.jpg) no-repeat; }
+  .hero:not(.has-mobile) .hero-bg::after { top: 52vw; bottom: 0; background-position: 8% bottom; background-size: auto 165%; -webkit-mask-image: linear-gradient(transparent, #000 14vw); mask-image: linear-gradient(transparent, #000 14vw); }
+  .hero:not(.has-mobile) .hero-bg::before { top: 0; height: 66.2vw; z-index: 1; background-size: 100% auto; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .hero:not(.has-mobile) .hero-inner { padding-top: 60vw; }
+  .hero::after { display: block; height: 45%; }
+  .hero .tag { margin-top: 18px; text-shadow: 0 1px 3px #000, 0 0 14px #000; }
+}
 </style>
 </head>
 <body>
